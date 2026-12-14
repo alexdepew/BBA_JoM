@@ -1,0 +1,6 @@
+Pearson correlation: R=-0.750555	P-value=0.82
+indivID	f_Missing	f_Homozygotes
+409	0	0.530612
+414	0	0.387755
+415	0.0204082	0.3125
+416	0	0.428571
