@@ -6,9 +6,9 @@ Authors: Alexander P. Depew, Gregory A. Wilson,  Christina M. McCosker, Christop
 ## Description of datafiles
 `Bison_Genotypes_Raw(CORRECTED).csv` Microsatellite genotype data of wood and plains bison used in this study.\
 <br>
-`Cleaned_data_2026.07.16.csv` Filtered sample list for use in this study.\
+`Cleaned_data_2026.12.13.csv` Filtered sample list for use in this study.\
 <br>
-`Final_dataset_2026.07.17.csv` Dataset of microsatellite genotypes following sample filtering and locus quality control.\
+`Final_dataset_2026.12.13.csv` Dataset of microsatellite genotypes following sample filtering and locus quality control.\
 <br>
 `Ball_2016_Samples.csv` List of samples used in the _Ball et al. 2016_ publication, used in this study to assign sample metadata to assist in binning sample collection years.
 
@@ -36,6 +36,7 @@ Plot shapefiles of wood bison populations with sample sizes per sampling cohort.
 <br>
 `Microdrop` - Used to evaluate the potential for allelic dropout in the data.
 <br>
+`CERVUS` - Used to get summary statistics for loci used in this study (number of samples amplified, PIC, number of alleles).
 `STRUCTURE` - Used for investigating genetic structure.
 <br>
 
