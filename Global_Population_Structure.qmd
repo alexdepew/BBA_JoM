@@ -1890,6 +1890,10 @@ write.csv(temp2.Q.sum, "./output/tables/structure/temp2.plains.Q.csv")
 With plains outgroup plots
 
 ```{r}
+struct_temp1_cols <- c("#228833","#CCBB44","#4477AA", "#EE6677",   "#66CCEE", "#AA3377", "#BBBBBB")
+
+struct_temp2_cols <- c("#228833","#CCBB44","#4477AA", "#EE6677",   "#66CCEE", "#AA3377", "#BBBBBB")
+
 pca1_nl <- pca1 + 
   theme(
     plot.tag.position = "topleft",
