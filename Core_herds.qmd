@@ -322,7 +322,7 @@ levels_cnp2 <- levels(cnp2@pop)
 cnp2_cols <- corenp_cols[levels_cnp2]
 
 #pca.cnp2$li[ ,1] <- pca.cnp2$li[ ,1] * -1
-#pca.cnp2$li[ ,2] <- pca.cnp2$li[ ,2] * -1
+pca.cnp2$li[ ,2] <- pca.cnp2$li[ ,2] * -1
 
 # Rotate PCA 90deg
 old_x <- pca.cnp2$li[, 1]
