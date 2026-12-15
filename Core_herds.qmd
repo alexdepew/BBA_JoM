@@ -6,18 +6,18 @@ editor: visual
 
 # File information
 
-This script is used to evaluate the presence and extent of genetic substructure within Wood Buffalo National Park.
+This script is used to evaluate the presence and extent of genetic substructure within the core herds of wood bison.
 
 Files used described below:
 
-- `Final_dataset_2026.07.17.csv`
+- `Final_dataset_2026.12.13.csv`
   - Contains all samples for population genetic analyses, post-filtering
 
 ## Load Required Packages
 
 ```{r}
 rm(list = ls())
-pacman::p_load("adegenet", "graph4lg", "poppr", "hierfstat", "pophelper", "tidyverse", "gridExtra", "factoextra", "ggpubr", "grid", "fishualize")
+pacman::p_load("adegenet", "graph4lg", "poppr", "hierfstat", "pophelper", "tidyverse", "gridExtra", "factoextra", "ggpubr", "grid", "fishualize", "RColorBrewer")
 
 ```
 
@@ -53,11 +53,11 @@ Data is subset into two temporal groups. Temporal groups are: 1: pre-2016, and 3
 
 ```{r}
 # Create datasets containing samples of interest for temporal comparisons
-w1 <- bison.genind[bison.genind@pop %in% c("WBNPGR", "WBNPHC", 
+c1 <- bison.genind[bison.genind@pop %in% c("EINPP", "EINPW", "MBS", "WBNPGR", "WBNPHC", 
                                            "WBNPLB", "WBNPNY", "WBNPPAD", "WENT") &
                    bison.genind@other$year <=2015,]
 
-w2 <- bison.genind[bison.genind@pop %in% c("WBNPGR", "WBNPHC", 
+c2 <- bison.genind[bison.genind@pop %in% c("EINPP", "EINPW", "MBS", "WBNPGR", "WBNPHC", 
                                            "WBNPLB", "WBNPNY", "WBNPPAD", "WENT") &
                    bison.genind@other$year >=2016,]
 ```
@@ -67,23 +67,11 @@ w2 <- bison.genind[bison.genind@pop %in% c("WBNPGR", "WBNPHC",
 Visualize population structure without assumptions of HWE or LD, to identify clusters in the data.
 
 ```{r}
-wbnp_subherds <- c("WBNPPAD", "WENT", "WBNPGR", "WBNPHC", "WBNPNY", "WBNPLB")
+pops <- c("EINPP", "EINPW", "MBS", "WBNPPAD", "WENT", "WBNPGR", "WBNPHC", "WBNPNY", "WBNPLB")
 
-wbnp_palette <- c("#cecece", 
-                  "#a559aa", 
-                  "#59a89c", 
-                  "#f0c571", 
-                  "#e02b35", 
-                  "#082a54"
-                  )
+core_palette <- brewer.pal(9, "Set1")
 
-wbnp_palette <- c("#d9ed92", "#99d98c", "#52b69a", "#168aad", "#1a759f", "#184e77")
-
-
-wbnp_palette <-  c("#4477AA", "#EE6677",  "#66CCEE", "#AA3377", "#BBBBBB", "#EE7733")
-
-
-wbnp_cols <- setNames(as.character(wbnp_palette), wbnp_subherds)
+core_cols <- setNames(as.character(core_palette), pops)
 
 # STRUCTURE colours
 master_cols <- c("#ee964c", "#3b96cf", "#7d2a7c", "#e39bc1", "#e73f4e", 
@@ -98,17 +86,17 @@ master_cols <- c("#ee964c", "#3b96cf", "#7d2a7c", "#e39bc1", "#e73f4e",
 
 ```{r}
 # Perform PCA
-x.w1 <- tab(w1, freq = TRUE, NA.method = "mean")
-pca.w1 <- dudi.pca(x.w1, center = T, scale = F, scannf = F, nf = 2)
+x.c1 <- tab(c1, freq = TRUE, NA.method = "mean")
+pca.c1 <- dudi.pca(x.c1, center = T, scale = F, scannf = F, nf = 2)
 
 # Axes % Variance
-eig.perc.w1 <- 100*pca.w1$eig/sum(pca.w1$eig)
+eig.perc.c1 <- 100*pca.c1$eig/sum(pca.c1$eig)
 
-x.w2 <- tab(w2, freq = TRUE, NA.method = "mean")
-pca.w2 <- dudi.pca(x.w2, center = T, scale = F, scannf = F, nf = 2)
+x.c2 <- tab(c2, freq = TRUE, NA.method = "mean")
+pca.c2 <- dudi.pca(x.c2, center = T, scale = F, scannf = F, nf = 2)
 
 # Axes % Variance
-eig.perc.w2 <- 100*pca.w2$eig/sum(pca.w2$eig)
+eig.perc.c2 <- 100*pca.c2$eig/sum(pca.c2$eig)
 
 #### axis limits
 xlims <- c(-2.5, 3.5)
@@ -120,18 +108,19 @@ ylims <- c(-2, 2.1)
 #### WBNP Temp1 (W1: No EINP)
 
 ```{r}
-w1@pop <- factor(w1@pop, levels = sort(unique(as.character(w1@pop))))
-levels_w1 <- levels(w1@pop)
-w1_cols <- wbnp_cols[levels_w1]
+c1@pop <- factor(c1@pop, levels = sort(unique(as.character(c1@pop))))
+levels_c1 <- levels(c1@pop)
+c1_cols <- core_cols[levels_c1]
 
+pca.c1$li[ ,1] <- pca.c1$li[ ,1] * -1
 
 # Plot PCA object
-pcaw1 <- fviz_pca_ind(pca.w1,
+pcac1 <- fviz_pca_ind(pca.c1,
              axes = c(1, 2),
              geom = "blank",
-             habillage = w1@pop,
+             habillage = c1@pop,
              repel = TRUE,
-             palette = w1_cols,
+             palette = c1_cols,
              alpha.ind = 1,) + 
   stat_ellipse(aes(colour = Groups), type = "norm", level = 0.68) + 
   geom_point(aes(colour = Groups),
@@ -150,15 +139,15 @@ theme(
 
   labs(title = NULL,
        # Fixed the placement of closing parentheses and commas below
-       x = paste0("PC1 (", round(eig.perc.w1[1], 2), "%)"),
-       y = paste0("PC2 (", round(eig.perc.w1[2], 2), "%)"),
+       x = paste0("PC1 (", round(eig.perc.c1[1], 2), "%)"),
+       y = paste0("PC2 (", round(eig.perc.c1[2], 2), "%)"),
        colour = "Herd") + 
     guides(colour = guide_legend(override.aes = list(size = 4, shape = 19)))
 
-pcaw1
+pcac1
 
-ggsave("./output/figures/PCAs/wbnp/temp1_wbnp.svg",
-       plot = pcaw1, 
+ggsave("./output/figures/PCAs/core/temp1_core.svg",
+       plot = pcac1, 
        device = "svg", 
        width = 12, 
        height = 12, 
@@ -166,20 +155,23 @@ ggsave("./output/figures/PCAs/wbnp/temp1_wbnp.svg",
 ```
 
 ```{r}
-w2@pop <- factor(w2@pop, levels = sort(unique(as.character(w2@pop))))
-levels_w2 <- levels(w2@pop)
-w2_cols <- wbnp_cols[levels_w2]
+c2@pop <- factor(c2@pop, levels = sort(unique(as.character(c2@pop))))
+levels_c2 <- levels(c2@pop)
+c2_cols <- core_cols[levels_c2]
+
+pca.c2$li[ ,1] <- pca.c2$li[ ,1] * -1
+
 
 # Plot PCA object
-pcaw2 <- fviz_pca_ind(pca.w2,
+pcac2 <- fviz_pca_ind(pca.c2,
              axes = c(1, 2),
              geom = "blank",
-             habillage = w2@pop,
+             habillage = c2@pop,
              repel = TRUE,
-             palette = w2_cols,
+             palette = c2_cols,
              alpha.ind = 1) + 
-  stat_ellipse(aes(color = w2@pop), type = "norm", level = 0.68) + 
-  geom_point(aes(colour = w2@pop),
+  stat_ellipse(aes(color = c2@pop), type = "norm", level = 0.68) + 
+  geom_point(aes(colour = c2@pop),
              shape = 19,
              alpha = 0.75,
              size = 2) + 
@@ -195,45 +187,22 @@ theme(
 
 
   labs(title = NULL,
-       x = paste0("PC1 (", round(eig.perc.w2[1], 2), "%)"),
-       y = paste0("PC2 (", round(eig.perc.w2[2], 2), "%)"),
+       x = paste0("PC1 (", round(eig.perc.c2[1], 2), "%)"),
+       y = paste0("PC2 (", round(eig.perc.c2[2], 2), "%)"),
        colour = "Herd") + 
     guides(colour = guide_legend(override.aes = list(size = 4, shape = 19)))
 
-pcaw2
+pcac2
 
-ggsave("./output/figures/PCAs/wbnp/temp2_wbnp.svg",
-       plot = pcaw2, 
+ggsave("./output/figures/PCAs/core/temp2_core.svg",
+       plot = pcac2, 
        device = "svg", 
        width = 12, 
        height = 12, 
        units = "in")
 ```
 
-### Arrange Plots together
-
-```{r}
-#pcaw1_nl <- pcaw1 + theme(legend.position = "none") +
-#  labs(tag = "C") +
-#   theme(
-#    plot.tag.position = "topleft",
-#    plot.tag = element_text(face = "bold", size = 25),
-#    plot.margin = margin(t = -25, r = 5, b = 0, l = 5, unit = "pt"))
-    
-#pcaw2_nl <- pcaw2 + theme(legend.position = "none") +
-#  labs(tag = "D") +
-#   theme(
-#    plot.tag.position = "topleft",
-#    plot.tag = element_text(face = "bold", size = 25),
-#    plot.margin = margin(t = -25, r = 5, b = 0, l = 5, unit = "pt"))
-
-#legendw1 <- get_legend(pcaw1)
-
-#pcaw1: Keep legend and place it inside the plot area
-
-```
-
-## Add EINPW AND EINPP
+## Remove plains bison
 
 #### Subset data
 
@@ -241,11 +210,11 @@ Data is subset into two temporal groups. Temporal groups are: 1: pre-2016, and 3
 
 ```{r}
 # Create datasets containing samples of interest for temporal comparisons
-a1 <- bison.genind[bison.genind@pop %in% c("EINPP", "EINPW", "WBNPGR", "WBNPHC", 
+cnp1 <- bison.genind[bison.genind@pop %in% c("EINPW", "MBS", "WBNPGR", "WBNPHC", 
                                            "WBNPLB", "WBNPNY", "WBNPPAD", "WENT") &
                    bison.genind@other$year <=2015,]
 
-a2 <- bison.genind[bison.genind@pop %in% c("EINPP", "EINPW", "WBNPGR", "WBNPHC", 
+cnp2 <- bison.genind[bison.genind@pop %in% c("EINPW", "MBS", "WBNPGR", "WBNPHC", 
                                            "WBNPLB", "WBNPNY", "WBNPPAD", "WENT") &
                    bison.genind@other$year >=2016,]
 ```
@@ -255,14 +224,14 @@ a2 <- bison.genind[bison.genind@pop %in% c("EINPP", "EINPW", "WBNPGR", "WBNPHC",
 Visualize population structure without assumptions of HWE or LD, to identify clusters in the data.
 
 ```{r}
-admix_subherds <- c("EINPP", "EINPW", "WBNPPAD", "WENT", "WBNPGR", "WBNPHC", "WBNPNY", "WBNPLB")
+corenp_subherds <- c("EINPW", "MBS", "WBNPPAD", "WENT", "WBNPGR", "WBNPHC", "WBNPNY", "WBNPLB")
 
 
 
-admix_palette <- c("#CCBB44","#228833", "#4477AA", "#EE6677",  "#66CCEE", "#AA3377", "#BBBBBB", "#EE7733")
+corenp_palette <- brewer.pal(8, "Set1")
 
 
-admix_cols <- setNames(as.character(admix_palette), admix_subherds)
+corenp_cols <- setNames(as.character(corenp_palette), corenp_subherds)
 ```
 
 # PCA
@@ -271,17 +240,17 @@ admix_cols <- setNames(as.character(admix_palette), admix_subherds)
 
 ```{r}
 # Perform PCA
-x.a1 <- tab(a1, freq = TRUE, NA.method = "mean")
-pca.a1 <- dudi.pca(x.a1, center = T, scale = F, scannf = F, nf = 2)
+x.cnp1 <- tab(cnp1, freq = TRUE, NA.method = "mean")
+pca.cnp1 <- dudi.pca(x.cnp1, center = T, scale = F, scannf = F, nf = 2)
 
 # Axes % Variance
-eig.perc.a1 <- 100*pca.a1$eig/sum(pca.a1$eig)
+eig.perc.cnp1 <- 100*pca.cnp1$eig/sum(pca.cnp1$eig)
 
-x.a2 <- tab(a2, freq = TRUE, NA.method = "mean")
-pca.a2 <- dudi.pca(x.a2, center = T, scale = F, scannf = F, nf = 2)
+x.cnp2 <- tab(cnp2, freq = TRUE, NA.method = "mean")
+pca.cnp2 <- dudi.pca(x.cnp2, center = T, scale = F, scannf = F, nf = 2)
 
 # Axes % Variance
-eig.perc.a2 <- 100*pca.a2$eig/sum(pca.a2$eig)
+eig.perc.cnp2 <- 100*pca.cnp2$eig/sum(pca.cnp2$eig)
 
 #### axis limits
 xlims <- c(-2.5, 3.5)
@@ -293,23 +262,23 @@ ylims <- c(-2, 2.1)
 #### WBNP Temp1 (a1: With EINP)
 
 ```{r}
-a1@pop <- factor(a1@pop, levels = sort(unique(as.character(a1@pop))))
-levels_a1 <- levels(a1@pop)
-a1_cols <- admix_cols[levels_a1]
+cnp1@pop <- factor(cnp1@pop, levels = sort(unique(as.character(cnp1@pop))))
+levels_cnp1 <- levels(cnp1@pop)
+cnp1_cols <- corenp_cols[levels_cnp1]
 
 #pca.a1$li[ ,1] <- pca.a1$li[ ,1] * -1
-pca.a1$li[ ,2] <- pca.a1$li[ ,2] * -1
+#pca.cnp1$li[ ,2] <- pca.cnp1$li[ ,2] * -1
 
 # Plot PCA object
-pcaa1 <- fviz_pca_ind(pca.a1,
+pcacnp1 <- fviz_pca_ind(pca.cnp1,
              axes = c(1, 2),
              geom = "blank",
-             habillage = a1@pop,
+             habillage = cnp1@pop,
              repel = TRUE,
-             palette = a1_cols,
+             palette = cnp1_cols,
              alpha.ind = 1,) + 
-  stat_ellipse(aes(color = a1@pop), type = "norm", level = 0.68) + 
-  geom_point(aes(colour = a1@pop),
+  stat_ellipse(aes(color = cnp1@pop), type = "norm", level = 0.68) + 
+  geom_point(aes(colour = cnp1@pop),
              shape = 19,
              alpha = 0.75,
              size = 2) + 
@@ -326,17 +295,17 @@ theme(
 
   labs(title = NULL,
        # Fixed the placement of closing parentheses and commas below
-       x = paste0("PC1 (", round(eig.perc.a1[1], 2), "%)"),
-       y = paste0("PC2 (", round(eig.perc.a1[2], 2), "%)"),
+       x = paste0("PC1 (", round(eig.perc.cnp1[1], 2), "%)"),
+       y = paste0("PC2 (", round(eig.perc.cnp1[2], 2), "%)"),
        colour = "Herd") + 
     guides(colour = guide_legend(override.aes = list(size = 4, shape = 19)))
 
        
 
-pcaa1
+pcacnp1
 
-ggsave("./output/figures/PCAs/wbnp/temp1_admix.svg",
-       plot = pcaa1, 
+ggsave("./output/figures/PCAs/core/temp1_core_no_plains.svg",
+       plot = pcacnp1, 
        device = "svg", 
        width = 12, 
        height = 12, 
@@ -348,24 +317,29 @@ ggsave("./output/figures/PCAs/wbnp/temp1_admix.svg",
 #### WBNP Temp1 (a2: With EINP)
 
 ```{r}
-a2@pop <- factor(a2@pop, levels = sort(unique(as.character(a2@pop))))
-levels_a2 <- levels(a2@pop)
-a2_cols <- admix_cols[levels_a2]
+cnp2@pop <- factor(cnp2@pop, levels = sort(unique(as.character(cnp2@pop))))
+levels_cnp2 <- levels(cnp2@pop)
+cnp2_cols <- corenp_cols[levels_cnp2]
 
-pca.a2$li[ ,1] <- pca.a2$li[ ,1] * -1
-pca.a2$li[ ,2] <- pca.a2$li[ ,2] * -1
+#pca.cnp2$li[ ,1] <- pca.cnp2$li[ ,1] * -1
+#pca.cnp2$li[ ,2] <- pca.cnp2$li[ ,2] * -1
 
+# Rotate PCA 90deg
+old_x <- pca.cnp2$li[, 1]
+old_y <- pca.cnp2$li[, 2]
+pca.cnp2$li[, 1] <- -old_y
+pca.cnp2$li[, 2] <- old_x
 
 # Plot PCA object
-pcaa2 <- fviz_pca_ind(pca.a2,
+pcacnp2 <- fviz_pca_ind(pca.cnp2,
              axes = c(1, 2),
              geom = "blank",
-             habillage = a2@pop,
+             habillage = cnp2@pop,
              repel = TRUE,
-             palette = a2_cols,
+             palette = corenp_cols,
              alpha.ind = 1,) + 
-  stat_ellipse(aes(color = a2@pop), type = "norm", level = 0.68) + 
-  geom_point(aes(colour = a2@pop),
+  stat_ellipse(aes(color = cnp2@pop), type = "norm", level = 0.68) + 
+  geom_point(aes(colour = cnp2@pop),
              shape = 19,
              alpha = 0.75,
              size = 2) + 
@@ -382,17 +356,17 @@ theme(
 
   labs(title = NULL,
        # Fixed the placement of closing parentheses and commas below
-       x = paste0("PC1 (", round(eig.perc.a2[1], 2), "%)"),
-       y = paste0("PC2 (", round(eig.perc.a2[2], 2), "%)"),
+       x = paste0("PC1 (", round(eig.perc.cnp2[1], 2), "%)"),
+       y = paste0("PC2 (", round(eig.perc.cnp2[2], 2), "%)"),
        colour = "Herd") + 
     guides(colour = guide_legend(override.aes = list(size = 4, shape = 19)))
 
        
 
-pcaa2
+pcacnp2
 
-ggsave("./output/figures/PCAs/wbnp/temp2_admix.svg",
-       plot = pcaa2, 
+ggsave("./output/figures/PCAs/core/temp2_core_no_plains.svg",
+       plot = pcacnp2, 
        device = "svg", 
        width = 16, 
        height = 16, 
@@ -402,30 +376,30 @@ ggsave("./output/figures/PCAs/wbnp/temp2_admix.svg",
 ### Arrange Plots together
 
 ```{r}
-pcaa1_nl <- pcaa1 + theme(legend.position = "none") +
+pcacnp1_nl <- pcacnp1 + theme(legend.position = "none") +
   labs(tag = "C") +
    theme(
     plot.tag.position = "topleft",
     plot.tag = element_text(face = "bold", size = 25)
   )
-pcaa2_nl <- pcaa2 + theme(legend.position = "none") +
+pcacnp2_nl <- pcacnp2 + theme(legend.position = "none") +
   labs(tag = "D") +
    theme(
     plot.tag.position = "topleft",
     plot.tag = element_text(face = "bold", size = 25)
   )
 
-legenda1 <- get_legend(pcaa1)
+legendcnp1 <- get_legend(pcacnp1)
 
-admix_pcas <- grid.arrange(pcaa1_nl, legenda1, pcaa2_nl, # Set out grid
+core_noplains_pcas <- grid.arrange(pcacnp1_nl, legendcnp1, pcacnp2_nl, # Set out grid
                             ncol = 3, 
                             widths = c(10, 2.5, 10)
                             )
                             
 # Save plot
 library(svglite)
-ggsave("./output/figures/PCAs/wbnp/wbnp_admix_pcas.svg",
-       plot = admix_pcas, 
+ggsave("./output/figures/PCAs/core/core_noplains_pcas.svg",
+       plot = core_noplains_pcas, 
        device = "svg", 
        width = 16, 
        height = 12, 
@@ -435,33 +409,33 @@ ggsave("./output/figures/PCAs/wbnp/wbnp_admix_pcas.svg",
 # STRUCTURE Analysis
 
 ```{r}
-# W1 structure (92 individuals, 6 pops)
-w1.str <- w1 
-pop(w1.str) <- as.numeric(as.factor(pop(w1.str)))
+# W1 structure (313 individuals, 9 pops)
+c1.str <- c1 
+pop(c1.str) <- as.numeric(as.factor(pop(c1.str)))
 
-genind_to_structure(w1.str,
-                    output = "STRUCTURE/wbnp/no_einp/w1.structure.txt")
+genind_to_structure(c1.str,
+                    output = "STRUCTURE/core/c1.structure.txt")
 
-# W2 structure (206 individuals, 6 pops)
-w2.str <- w2
-pop(w2.str) <- as.numeric(as.factor(pop(w2.str)))
+# W2 structure (279 individuals, 9 pops)
+c2.str <- c2
+pop(c2.str) <- as.numeric(as.factor(pop(c2.str)))
 
-genind_to_structure(w2.str,
-                    output = "STRUCTURE/wbnp/no_einp/w2.structure.txt")
+genind_to_structure(c2.str,
+                    output = "STRUCTURE/core/c2.structure.txt")
 
-# A1 structure (233 individuals, 8 pops)
-a1.str <- a1
-pop(a1.str) <- as.numeric(as.factor(pop(a1.str)))
+# A1 structure (251 individuals, 8 pops)
+cnp1.str <- cnp1
+pop(cnp1.str) <- as.numeric(as.factor(pop(cnp1.str)))
 
-genind_to_structure(a1.str,
-                    output = "STRUCTURE/wbnp/w_einp/a1.structure.txt")
+genind_to_structure(cnp1.str,
+                    output = "STRUCTURE/core/cnp1.structure.txt")
 
-# A2 structure (263 individuals, 8 pops)
-a2.str <- a2
-pop(a2.str) <- as.numeric(as.factor(pop(a2.str)))
+# A2 structure (244 individuals, 8 pops)
+cnp2.str <- cnp2
+pop(cnp2.str) <- as.numeric(as.factor(pop(cnp2.str)))
 
-genind_to_structure(a2.str,
-                    output = "STRUCTURE/wbnp/w_einp/a2.structure.txt")
+genind_to_structure(cnp2.str,
+                    output = "STRUCTURE/core/cnp2.structure.txt")
 
 ```
 
