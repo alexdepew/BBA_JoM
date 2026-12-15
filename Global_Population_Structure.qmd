@@ -10,8 +10,8 @@ This script is used to evaluate temporal patterns in population structure in all
 
 Files used described below:
 
-- `Final_dataset_2026.12.13.csv`
-  - Contains all samples for population genetic analyses, post-filtering
+-   `Final_dataset_2026.12.13.csv`
+    -   Contains all samples for population genetic analyses, post-filtering
 
 ## Load Required Packages
 

@@ -10,8 +10,8 @@ This script is used to evaluate the presence and extent of genetic substructure 
 
 Files used described below:
 
-- `Final_dataset_2026.12.13.csv`
-  - Contains all samples for population genetic analyses, post-filtering
+-   `Final_dataset_2026.12.13.csv`
+    -   Contains all samples for population genetic analyses, post-filtering
 
 ## Load Required Packages
 
@@ -437,6 +437,41 @@ pop(cnp2.str) <- as.numeric(as.factor(pop(cnp2.str)))
 genind_to_structure(cnp2.str,
                     output = "STRUCTURE/core/cnp2.structure.txt")
 
+```
+
+``` bash
+# Unpack strauto_1.tar.gz
+tar -xvf strauto_1.tar.gz
+
+# Turn structure file into unix-readable format and .str ending
+dos2unix -n tempX.X_plains.structure.txt tempX_X_plains.str # Replace X's with w_ or no_ and the temporal cohort (1 or 2)
+```
+
+``` bash
+# Setup modules within each subdirectory for structure runs
+module load StdEnv/2020
+module load python/2.7
+module load structure/2.3.4
+
+# Obtain necessary files for parallel structure runs
+wget https://raw.githubusercontent.com/alexdepew/woodbison/refs/heads/main/structure/create_strauto_slurm_scripts.py # python script to make parameter files
+chmod u+x create_strauto_slurm_scripts.py
+
+# Obtain Strauto from Digital alliance canada
+# unzip 
+tar -xvf strauto_1.tar.gz
+
+wget https://raw.githubusercontent.com/dentearl/structureHarvester/refs/heads/master/harvesterCore.py # Harvestercore
+wget https://raw.githubusercontent.com/dentearl/structureHarvester/refs/heads/master/structureHarvester.py # Structure harvesterCore
+
+# Now edit the parameters in the input.py for each temporal group using nano
+
+#### Begin structure runs 
+./strauto_1.py
+# press "enter" and then "a"
+# this will have generated mainparams file and extraparams file
+./create_strauto_slurm_scripts.py
+bash submit_strauto_jobs.sh # Now submit the jobs
 ```
 
 ## Load Files
