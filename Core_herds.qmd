@@ -10,8 +10,8 @@ This script is used to evaluate the presence and extent of genetic substructure 
 
 Files used described below:
 
--   `Final_dataset_2026.12.13.csv`
-    -   Contains all samples for population genetic analyses, post-filtering
+- `Final_dataset_2026.12.13.csv`
+  - Contains all samples for population genetic analyses, post-filtering
 
 ## Load Required Packages
 
@@ -321,8 +321,8 @@ cnp2@pop <- factor(cnp2@pop, levels = sort(unique(as.character(cnp2@pop))))
 levels_cnp2 <- levels(cnp2@pop)
 cnp2_cols <- corenp_cols[levels_cnp2]
 
-#pca.cnp2$li[ ,1] <- pca.cnp2$li[ ,1] * -1
-pca.cnp2$li[ ,2] <- pca.cnp2$li[ ,2] * -1
+pca.cnp2$li[ ,1] <- pca.cnp2$li[ ,1] * -1
+#pca.cnp2$li[ ,2] <- pca.cnp2$li[ ,2] * -1
 
 # Rotate PCA 90deg
 old_x <- pca.cnp2$li[, 1]
@@ -444,7 +444,7 @@ genind_to_structure(cnp2.str,
 tar -xvf strauto_1.tar.gz
 
 # Turn structure file into unix-readable format and .str ending
-dos2unix -n tempX.X_plains.structure.txt tempX_X_plains.str # Replace X's with w_ or no_ and the temporal cohort (1 or 2)
+dos2unix -n oldfile.txt newfile.str 
 ```
 
 ``` bash
@@ -479,30 +479,30 @@ bash submit_strauto_jobs.sh # Now submit the jobs
 ```{r}
 # List files
 # Full datasets
-sfiles_w1 <- list.files("./STRUCTURE/core/results/c1/", full.names = TRUE)
-sfiles_w2 <- list.files("./STRUCTURE/core/results/c2/", full.names = TRUE)
+sfiles_c1 <- list.files("./STRUCTURE/core/results/c1/", full.names = TRUE)
+sfiles_c2 <- list.files("./STRUCTURE/core/results/c2/", full.names = TRUE)
 
 # Qlist (pophelper)
-slist_w1 <- readQ(files = sfiles_w1, filetype = "structure")
-slist_w2 <- readQ(files = sfiles_w2, filetype = "structure")
+slist_c1 <- readQ(files = sfiles_c1, filetype = "structure")
+slist_c2 <- readQ(files = sfiles_c2, filetype = "structure")
 
 # Summarise runs
-struct_sum_w1 <- summariseQ(tabulateQ(slist_w1))
-struct_sum_w2 <- summariseQ(tabulateQ(slist_w2))
+struct_sum_c1 <- summariseQ(tabulateQ(slist_c1))
+struct_sum_c2 <- summariseQ(tabulateQ(slist_c2))
 
 # And for admixed -----
 # List files
 # Full datasets
-sfiles_a1 <- list.files("./STRUCTURE/core/results/cnp1", full.names = TRUE)
-sfiles_a2 <- list.files("./STRUCTURE/core/results/cnp2/", full.names = TRUE)
+sfiles_cnp1 <- list.files("./STRUCTURE/core/results/cnp1", full.names = TRUE)
+sfiles_cnp2 <- list.files("./STRUCTURE/core/results/cnp2/", full.names = TRUE)
 
 # Qlist (pophelper)
-slist_a1 <- readQ(files = sfiles_a1, filetype = "structure")
-slist_a2 <- readQ(files = sfiles_a2, filetype = "structure")
+slist_cnp1 <- readQ(files = sfiles_cnp1, filetype = "structure")
+slist_cnp2 <- readQ(files = sfiles_cnp2, filetype = "structure")
 
 # Summarise runs
-struct_sum_a1 <- summariseQ(tabulateQ(slist_a1))
-struct_sum_a2 <- summariseQ(tabulateQ(slist_a2))
+struct_sum_cnp1 <- summariseQ(tabulateQ(slist_cnp1))
+struct_sum_cnp2 <- summariseQ(tabulateQ(slist_cnp2))
 ```
 
 ## Likelihood Plots
@@ -510,16 +510,16 @@ struct_sum_a2 <- summariseQ(tabulateQ(slist_a2))
 ```{r}
 ## WBNP1 ----
 # K plots
-w1.k <- evannoMethodStructure(data = struct_sum_w1, exportplot = F,
+c1.k <- evannoMethodStructure(data = struct_sum_c1, exportplot = F,
                            returnplot = T, returndata = F,
                            basesize = 25, linesize = 0.7,
                            height = 25, width = 25, units = "cm",
-                           outputfilename = "w1_K",
+                           outputfilename = "c1_K",
                            exportpath = "./STRUCTURE_files/",
                            imgtype = "pdf")
 
-p_lik <- w1.k$grobs[[1]]
-p_dk <- w1.k$grobs[[4]]
+p_lik <- c1.k$grobs[[1]]
+p_dk <- c1.k$grobs[[4]]
 
 p_lik$grobs[[which(p_lik$layout$name == "title")]] <- nullGrob()
 p_dk$grobs[[which(p_dk$layout$name == "title")]] <- nullGrob()
@@ -534,27 +534,27 @@ panel_b <- arrangeGrob(p_dk, top = textGrob("B", x = unit(0.5, "line"), y = unit
                                              just = c("left", "top"), 
                                              gp = gpar(fontsize = 35, fontface = "bold")))
 
-evanno_wbnp1 <- grid.arrange(panel_a, panel_b, 
+evanno_c1 <- grid.arrange(panel_a, panel_b, 
                          ncol = 2, 
                          widths = c(1, 1))
 
-evanno_wbnp1 <- arrangeGrob(evanno_wbnp1, top = textGrob("Temporal Cohort 1: (1986 - 2015)", 
+evanno_c1 <- arrangeGrob(evanno_c1, top = textGrob("Temporal Cohort 1: (1986 - 2015)", 
                                                  x = unit(0, "npc"), just = c("left", "center"), 
                                                  gp = gpar(fontsize = 35, fontface = "bold")))
 
 
 # WBNP2 ----
 # K plots
-w2.k <- evannoMethodStructure(data = struct_sum_w2, exportplot = F,
+c2.k <- evannoMethodStructure(data = struct_sum_c2, exportplot = F,
                            returnplot = T, returndata = F,
                            basesize = 25, linesize = 0.7,
                            height = 25, width = 25, units = "cm",
-                           outputfilename = "w2_K",
+                           outputfilename = "c2_K",
                            exportpath = "./STRUCTURE_files/",
                            imgtype = "pdf")
 
-p_lik <- w2.k$grobs[[1]]
-p_dk <- w2.k$grobs[[4]]
+p_lik <- c2.k$grobs[[1]]
+p_dk <- c2.k$grobs[[4]]
 
 p_lik$grobs[[which(p_lik$layout$name == "title")]] <- nullGrob()
 p_dk$grobs[[which(p_dk$layout$name == "title")]] <- nullGrob()
@@ -570,38 +570,38 @@ panel_b <- arrangeGrob(p_dk, top = textGrob("D", x = unit(0.5, "line"), y = unit
                                              just = c("left", "top"), 
                                              gp = gpar(fontsize = 35, fontface = "bold")))
 
-evanno_wbnp2 <- grid.arrange(panel_a, panel_b, 
+evanno_c2 <- grid.arrange(panel_a, panel_b, 
                          ncol = 2, 
                          widths = c(1, 1))
 
-evanno_wbnp2 <- arrangeGrob(evanno_wbnp2, top = textGrob("Temporal Cohort 2: (2016 - 2025)", 
+evanno_c2 <- arrangeGrob(evanno_c2, top = textGrob("Temporal Cohort 2: (2016 - 2025)", 
                                                  x = unit(0, "npc"), just = c("left", "bottom"), 
                                                  gp = gpar(fontsize = 35, fontface = "bold")))
 
 
-wbnp_k <- grid.arrange(evanno_wbnp1, 
+c_k <- grid.arrange(evanno_c1, 
                          nullGrob(),
-                         evanno_wbnp2,
+                         evanno_c2,
                          ncol = 1,
                          heights = c(1, 0.1, 1, 0.1, 1))
 
 ggsave("./output/figures/K_plots/core_pops_k.svg", 
-       plot = wbnp_k, 
+       plot = c_k, 
        width = 25, 
        height = 35
        )
 ## ADMIX1 ----
 # K plots
-a1.k <- evannoMethodStructure(data = struct_sum_a1, exportplot = F,
+cnp1.k <- evannoMethodStructure(data = struct_sum_cnp1, exportplot = F,
                            returnplot = T, returndata = F,
                            basesize = 25, linesize = 0.7,
                            height = 25, width = 25, units = "cm",
-                           outputfilename = "a1_K",
+                           outputfilename = "cnp1_K",
                            exportpath = "./STRUCTURE_files/",
                            imgtype = "pdf")
 
-p_lik <- a1.k$grobs[[1]]
-p_dk <- a1.k$grobs[[4]]
+p_lik <- cnp1.k$grobs[[1]]
+p_dk <- cnp1.k$grobs[[4]]
 
 p_lik$grobs[[which(p_lik$layout$name == "title")]] <- nullGrob()
 p_dk$grobs[[which(p_dk$layout$name == "title")]] <- nullGrob()
@@ -616,17 +616,17 @@ panel_b <- arrangeGrob(p_dk, top = textGrob("B", x = unit(0.5, "line"), y = unit
                                              just = c("left", "top"), 
                                              gp = gpar(fontsize = 35, fontface = "bold")))
 
-evanno_admix1 <- grid.arrange(panel_a, panel_b, 
+evanno_cnp1 <- grid.arrange(panel_a, panel_b, 
                          ncol = 2, 
                          widths = c(1, 1))
 
-evanno_admix1 <- arrangeGrob(evanno_admix1, top = textGrob("Temporal Cohort 1: (1986 - 2015)", 
+evanno_cnp1 <- arrangeGrob(evanno_cnp1, top = textGrob("Temporal Cohort 1: (1986 - 2015)", 
                                                  x = unit(0, "npc"), just = c("left", "center"), 
                                                  gp = gpar(fontsize = 35, fontface = "bold")))
 
 ## ADMIX2 ----
 # K plots
-a2.k <- evannoMethodStructure(data = struct_sum_a2, exportplot = F,
+cnp2.k <- evannoMethodStructure(data = struct_sum_cnp2, exportplot = F,
                            returnplot = T, returndata = F,
                            basesize = 25, linesize = 0.7,
                            height = 25, width = 25, units = "cm",
@@ -634,8 +634,8 @@ a2.k <- evannoMethodStructure(data = struct_sum_a2, exportplot = F,
                            exportpath = "./STRUCTURE_files/",
                            imgtype = "pdf")
 
-p_lik <- a2.k$grobs[[1]]
-p_dk <- a2.k$grobs[[4]]
+p_lik <- cnp2.k$grobs[[1]]
+p_dk <- cnp2.k$grobs[[4]]
 
 p_lik$grobs[[which(p_lik$layout$name == "title")]] <- nullGrob()
 p_dk$grobs[[which(p_dk$layout$name == "title")]] <- nullGrob()
@@ -650,68 +650,182 @@ panel_b <- arrangeGrob(p_dk, top = textGrob("D", x = unit(0.5, "line"), y = unit
                                              just = c("left", "top"), 
                                              gp = gpar(fontsize = 35, fontface = "bold")))
 
-evanno_admix2 <- grid.arrange(panel_a, panel_b, 
+evanno_cnp2 <- grid.arrange(panel_a, panel_b, 
                          ncol = 2, 
                          widths = c(1, 1))
 
-evanno_admix2 <- arrangeGrob(evanno_admix2, top = textGrob("Temporal Cohort 2: (2016 - 2025)", 
+evanno_cnp2 <- arrangeGrob(evanno_cnp2, top = textGrob("Temporal Cohort 2: (2016 - 2025)", 
                                                  x = unit(0, "npc"), just = c("left", "bottom"), 
                                                  gp = gpar(fontsize = 35, fontface = "bold")))
 
-wbnp_admix_k <- grid.arrange(evanno_admix1, 
+wbnp_cnp_k <- grid.arrange(evanno_cnp1, 
                          nullGrob(),
-                         evanno_admix2,
+                         evanno_cnp2,
                          ncol = 1,
                          heights = c(1, 0.1, 1))
 
 ggsave("./output/figures/K_plots/core_no_plains_admix_k.svg", 
-       plot = wbnp_admix_k, 
+       plot = wbnp_cnp_k, 
        width = 25, 
        height = 25)
 ```
 
 #### WBNP 1
-
 ```{r}
-w1.data <- cleaned.data %>% 
+c1.data <- cleaned.data %>% 
   filter(Year.Collected <=2015) %>%
   rename(ID = Spreadsheet.ID) %>% 
   mutate(ID = as.character(ID)) %>% 
   filter(Herd %in% c("EINPP", "EINPW", "MBS", "WBNPGR", "WBNPHC", "WBNPLB", "WBNPNY", "WBNPPAD", "WENT"))
 # Align runs
-slist_w1 <- alignK(slist_w1, "auto")
+slist_c1 <- alignK(slist_c1, "auto")
 
 # Merge runs (average over 10 replicates)
-w1.mk2 <- mergeQ(slist_w1[11:20])
-w1.mk3 <- mergeQ(slist_w1[21:30])
-w1.mk4 <- mergeQ(slist_w1[31:40])
-w1.mk5 <- mergeQ(slist_w1[41:50])
-w1.mk6 <- mergeQ(slist_w1[51:60])
-w1.mk7 <- mergeQ(slist_w1[61:70])
-w1.mk8 <- mergeQ(slist_w1[71:80])
-w1.mk9 <- mergeQ(slist_w1[81:90])
+c1.mk2 <- mergeQ(slist_c1[11:20])
+c1.mk3 <- mergeQ(slist_c1[21:30])
+c1.mk4 <- mergeQ(slist_c1[31:40])
+c1.mk5 <- mergeQ(slist_c1[41:50])
+c1.mk6 <- mergeQ(slist_c1[51:60])
+c1.mk7 <- mergeQ(slist_c1[61:70])
+c1.mk8 <- mergeQ(slist_c1[71:80])
+c1.mk9 <- mergeQ(slist_c1[81:90])
 
 
-w1.merged.list <- as.qlist(list(w1.mk2[[1]], w1.mk3[[1]], w1.mk4[[1]], 
-                          w1.mk5[[1]], w1.mk6[[1]], w1.mk7[[1]], w1.mk8[[1]], w1.mk9[[1]]))
+c1.merged.list <- as.qlist(list(c1.mk2[[1]], c1.mk3[[1]], c1.mk4[[1]], 
+                          c1.mk5[[1]], c1.mk6[[1]], c1.mk7[[1]], c1.mk8[[1]], c1.mk9[[1]]))
 
-ind_label_w1 <- readQ(files = sfiles_w1[1], indlabfrom = TRUE) %>% as.data.frame()
-ind_label_w1 <- rownames_to_column(ind_label_w1, "ID")
-locations_w1 <- left_join(ind_label_w1, w1.data, by = "ID")
+ind_label_c1 <- readQ(files = sfiles_c1[1], indlabfrom = TRUE) %>% as.data.frame()
+ind_label_c1 <- rownames_to_column(ind_label_c1, "ID")
+locations_c1 <- left_join(ind_label_c1, c1.data, by = "ID")
 
-loc_labels_w1 <- locations_w1$Herd %>% as.data.frame()
+loc_labels_c1 <- locations_c1$Herd %>% as.data.frame()
 
-herd_order_w1 <- c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "MBS", "EINPW")
-struct_w1_cols <- brewer.pal(9, "Set1")
+herd_order_c1 <- c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "MBS", "EINPW")
+struct_c1_cols <- brewer.pal(9, "Set1")
+vec <- c("#E41A1C", "#4C71A4", "#47A265", "#7B7281", "#CB6651", "#FFAF13", "#E8D430", "#B05B3A", "#F781BF")
 
 
+# Set clusters for colour matching 
+#mk2
+Cluster1 <- c1.mk2$`2`$Cluster1 
+Cluster2 <- c1.mk2$`2`$Cluster2 
 
-plotQ(c(w1.mk2, w1.mk3, w1.mk4, w1.mk5, w1.mk6, w1.mk7, w1.mk8, w1.mk9), 
+c1.mk2$`2`$Cluster1 <- Cluster1
+c1.mk2$`2`$Cluster2 <- Cluster2
+
+#mk3
+Cluster1 <- c1.mk3$`3`$Cluster1
+Cluster2 <- c1.mk3$`3`$Cluster2 
+Cluster3 <- c1.mk3$`3`$Cluster3 
+
+c1.mk3$`3`$Cluster1 <- Cluster1
+c1.mk3$`3`$Cluster2 <- Cluster2
+c1.mk3$`3`$Cluster3 <- Cluster3
+
+#mk4
+Cluster4 <- c1.mk4$`4`$Cluster1
+Cluster1 <- c1.mk4$`4`$Cluster2 
+Cluster3 <- c1.mk4$`4`$Cluster3 
+Cluster2 <- c1.mk4$`4`$Cluster4 
+
+c1.mk4$`4`$Cluster1 <- Cluster1
+c1.mk4$`4`$Cluster2 <- Cluster2
+c1.mk4$`4`$Cluster3 <- Cluster3
+c1.mk4$`4`$Cluster4 <- Cluster4
+
+#mk5
+Cluster2 <- c1.mk5$`5`$Cluster1
+Cluster5 <- c1.mk5$`5`$Cluster2 
+Cluster3 <- c1.mk5$`5`$Cluster3 
+Cluster1 <- c1.mk5$`5`$Cluster4 
+Cluster4 <- c1.mk5$`5`$Cluster5 
+
+c1.mk5$`5`$Cluster1 <- Cluster1
+c1.mk5$`5`$Cluster2 <- Cluster2
+c1.mk5$`5`$Cluster3 <- Cluster3
+c1.mk5$`5`$Cluster4 <- Cluster4
+c1.mk5$`5`$Cluster5 <- Cluster5
+
+#mk6
+Cluster2 <- c1.mk6$`6`$Cluster1
+Cluster5 <- c1.mk6$`6`$Cluster2 
+Cluster6 <- c1.mk6$`6`$Cluster3 
+Cluster3 <- c1.mk6$`6`$Cluster4 
+Cluster4 <- c1.mk6$`6`$Cluster5 
+Cluster1 <- c1.mk6$`6`$Cluster6 
+
+c1.mk6$`6`$Cluster1 <- Cluster1
+c1.mk6$`6`$Cluster2 <- Cluster2
+c1.mk6$`6`$Cluster3 <- Cluster3
+c1.mk6$`6`$Cluster4 <- Cluster4
+c1.mk6$`6`$Cluster5 <- Cluster5
+c1.mk6$`6`$Cluster6 <- Cluster6
+
+#mk7
+Cluster4 <- c1.mk7$`7`$Cluster1
+Cluster5 <- c1.mk7$`7`$Cluster2 
+Cluster6 <- c1.mk7$`7`$Cluster3 
+Cluster7 <- c1.mk7$`7`$Cluster4 
+Cluster3 <- c1.mk7$`7`$Cluster5 
+Cluster1 <- c1.mk7$`7`$Cluster6 
+Cluster2 <- c1.mk7$`7`$Cluster7 
+
+c1.mk7$`7`$Cluster1 <- Cluster1
+c1.mk7$`7`$Cluster2 <- Cluster2
+c1.mk7$`7`$Cluster3 <- Cluster3
+c1.mk7$`7`$Cluster4 <- Cluster4
+c1.mk7$`7`$Cluster5 <- Cluster5
+c1.mk7$`7`$Cluster6 <- Cluster6
+c1.mk7$`7`$Cluster7 <- Cluster7
+
+#mk8
+Cluster4 <- c1.mk8$`8`$Cluster1
+Cluster5 <- c1.mk8$`8`$Cluster2 
+Cluster6 <- c1.mk8$`8`$Cluster3 
+Cluster3 <- c1.mk8$`8`$Cluster4 
+Cluster7 <- c1.mk8$`8`$Cluster5 
+Cluster1 <- c1.mk8$`8`$Cluster6 
+Cluster2 <- c1.mk8$`8`$Cluster7 
+Cluster8 <- c1.mk8$`8`$Cluster8 
+
+c1.mk8$`8`$Cluster1 <- Cluster1
+c1.mk8$`8`$Cluster2 <- Cluster2
+c1.mk8$`8`$Cluster3 <- Cluster3
+c1.mk8$`8`$Cluster4 <- Cluster4
+c1.mk8$`8`$Cluster5 <- Cluster5
+c1.mk8$`8`$Cluster6 <- Cluster6
+c1.mk8$`8`$Cluster7 <- Cluster7
+c1.mk8$`8`$Cluster8 <- Cluster8
+
+#mk9
+Cluster6 <- c1.mk9$`9`$Cluster1
+Cluster5 <- c1.mk9$`9`$Cluster2 
+Cluster9 <- c1.mk9$`9`$Cluster3 
+Cluster3 <- c1.mk9$`9`$Cluster4 
+Cluster7 <- c1.mk9$`9`$Cluster5 
+Cluster1 <- c1.mk9$`9`$Cluster6 
+Cluster2 <- c1.mk9$`9`$Cluster7 
+Cluster8 <- c1.mk9$`9`$Cluster8 
+Cluster4 <- c1.mk9$`9`$Cluster9 
+
+c1.mk9$`9`$Cluster1 <- Cluster1
+c1.mk9$`9`$Cluster2 <- Cluster2
+c1.mk9$`9`$Cluster3 <- Cluster3
+c1.mk9$`9`$Cluster4 <- Cluster4
+c1.mk9$`9`$Cluster5 <- Cluster5
+c1.mk9$`9`$Cluster6 <- Cluster6
+c1.mk9$`9`$Cluster7 <- Cluster7
+c1.mk9$`9`$Cluster8 <- Cluster8
+c1.mk9$`9`$Cluster9 <- Cluster9
+
+# Finally plot
+
+plotQ(c(c1.mk2, c1.mk3, c1.mk4, c1.mk5, c1.mk6, c1.mk7, c1.mk8, c1.mk9), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_w1, 
-            subsetgrp = herd_order_w1, 
-            clustercol = struct_w1_cols,
+            grplab = loc_labels_c1, 
+            subsetgrp = herd_order_c1, 
+            clustercol = struct_c1_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
@@ -759,48 +873,164 @@ plotQ(c(w1.mk2, w1.mk3, w1.mk4, w1.mk5, w1.mk6, w1.mk7, w1.mk8, w1.mk9),
             exportpath = "./output/figures/structure_plots/core/")
 ```
 
+
 #### WBNP 2
 
 ```{r}
-w2.data <- cleaned.data %>% 
+c2.data <- cleaned.data %>% 
   filter(Year.Collected >=2016) %>%
   rename(ID = Spreadsheet.ID) %>% 
   mutate(ID = as.character(ID)) %>% 
   filter(Herd %in% c("EINPP", "EINPW", "MBS", "WBNPGR", "WBNPHC", "WBNPLB", "WBNPNY", "WBNPPAD", "WENT"))
 # Align runs
-slist_w2 <- alignK(slist_w2, "auto")
+slist_c2 <- alignK(slist_c2, "auto")
 
 # Merge runs (average over 10 replicates)
-w2.mk2 <- mergeQ(slist_w2[11:20])
-w2.mk3 <- mergeQ(slist_w2[21:30])
-w2.mk4 <- mergeQ(slist_w2[31:40])
-w2.mk5 <- mergeQ(slist_w2[41:50])
-w2.mk6 <- mergeQ(slist_w2[51:60])
-w2.mk7 <- mergeQ(slist_w2[61:70])
-w2.mk8 <- mergeQ(slist_w2[71:80])
-w2.mk9 <- mergeQ(slist_w2[81:90])
+c2.mk2 <- mergeQ(slist_c2[11:20])
+c2.mk3 <- mergeQ(slist_c2[21:30])
+c2.mk4 <- mergeQ(slist_c2[31:40])
+c2.mk5 <- mergeQ(slist_c2[41:50])
+c2.mk6 <- mergeQ(slist_c2[51:60])
+c2.mk7 <- mergeQ(slist_c2[61:70])
+c2.mk8 <- mergeQ(slist_c2[71:80])
+c2.mk9 <- mergeQ(slist_c2[81:90])
 
 
-w2.merged.list <- as.qlist(list(w2.mk2[[1]], w2.mk3[[1]], w2.mk4[[1]], 
-                          w2.mk5[[1]], w2.mk6[[1]], w2.mk7[[1]], w2.mk8[[1]], w2.mk9[[1]]))
+c2.merged.list <- as.qlist(list(c2.mk2[[1]], c2.mk3[[1]], c2.mk4[[1]], 
+                          c2.mk5[[1]], c2.mk6[[1]], c2.mk7[[1]], c2.mk8[[1]], c2.mk9[[1]]))
 
-ind_label_w2 <- readQ(files = sfiles_w2[1], indlabfrom = TRUE) %>% as.data.frame()
-ind_label_w2 <- rownames_to_column(ind_label_w2, "ID")
-locations_w2 <- left_join(ind_label_w2, w2.data, by = "ID")
+ind_label_c2 <- readQ(files = sfiles_c2[1], indlabfrom = TRUE) %>% as.data.frame()
+ind_label_c2 <- rownames_to_column(ind_label_c2, "ID")
+locations_c2 <- left_join(ind_label_c2, c2.data, by = "ID")
 
-loc_labels_w2 <- locations_w2$Herd %>% as.data.frame()
+loc_labels_c2 <- locations_c2$Herd %>% as.data.frame()
 
-herd_order_w2 <- c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "MBS", "EINPW")
-struct_w2_cols <- brewer.pal(9, "Set1")
+herd_order_c2 <- c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "MBS", "EINPW")
+struct_c2_cols <- brewer.pal(9, "Set1")
 
-plotQ(w2.merged.list, 
+
+# Set clusters for colour matching 
+#mk2
+Cluster1 <- c2.mk2$`2`$Cluster1 
+Cluster2 <- c2.mk2$`2`$Cluster2 
+
+c2.mk2$`2`$Cluster1 <- Cluster1
+c2.mk2$`2`$Cluster2 <- Cluster2
+
+#mk3
+Cluster3 <- c2.mk3$`3`$Cluster1
+Cluster2 <- c2.mk3$`3`$Cluster2 
+Cluster1 <- c2.mk3$`3`$Cluster3 
+
+c2.mk3$`3`$Cluster1 <- Cluster1
+c2.mk3$`3`$Cluster2 <- Cluster2
+c2.mk3$`3`$Cluster3 <- Cluster3
+
+#mk4
+Cluster2 <- c2.mk4$`4`$Cluster2 
+Cluster3 <- c2.mk4$`4`$Cluster4 
+Cluster1 <- c2.mk4$`4`$Cluster1
+Cluster4 <- c2.mk4$`4`$Cluster3 
+
+c2.mk4$`4`$Cluster1 <- Cluster1
+c2.mk4$`4`$Cluster2 <- Cluster2
+c2.mk4$`4`$Cluster3 <- Cluster3
+c2.mk4$`4`$Cluster4 <- Cluster4
+
+#mk5
+Cluster3 <- c2.mk5$`5`$Cluster4 
+Cluster1 <- c2.mk5$`5`$Cluster1
+Cluster5 <- c2.mk5$`5`$Cluster5 
+Cluster4 <- c2.mk5$`5`$Cluster3 
+Cluster2 <- c2.mk5$`5`$Cluster2 
+
+c2.mk5$`5`$Cluster1 <- Cluster1
+c2.mk5$`5`$Cluster2 <- Cluster2
+c2.mk5$`5`$Cluster3 <- Cluster3
+c2.mk5$`5`$Cluster4 <- Cluster4
+c2.mk5$`5`$Cluster5 <- Cluster5
+
+#mk6
+Cluster6 <- c2.mk6$`6`$Cluster6 
+Cluster1 <- c2.mk6$`6`$Cluster1
+Cluster5 <- c2.mk6$`6`$Cluster5 
+Cluster3 <- c2.mk6$`6`$Cluster4 
+Cluster2 <- c2.mk6$`6`$Cluster2 
+Cluster4 <- c2.mk6$`6`$Cluster3 
+
+c2.mk6$`6`$Cluster1 <- Cluster1
+c2.mk6$`6`$Cluster2 <- Cluster2
+c2.mk6$`6`$Cluster3 <- Cluster3
+c2.mk6$`6`$Cluster4 <- Cluster4
+c2.mk6$`6`$Cluster5 <- Cluster5
+c2.mk6$`6`$Cluster6 <- Cluster6
+
+#mk7
+Cluster1 <- c2.mk7$`7`$Cluster6 
+Cluster3 <- c2.mk7$`7`$Cluster7 
+Cluster5 <- c2.mk7$`7`$Cluster1
+Cluster4 <- c2.mk7$`7`$Cluster5 
+Cluster7 <- c2.mk7$`7`$Cluster2 
+Cluster6 <- c2.mk7$`7`$Cluster3 
+Cluster2 <- c2.mk7$`7`$Cluster4 
+
+c2.mk7$`7`$Cluster1 <- Cluster1
+c2.mk7$`7`$Cluster2 <- Cluster2
+c2.mk7$`7`$Cluster3 <- Cluster3
+c2.mk7$`7`$Cluster4 <- Cluster4
+c2.mk7$`7`$Cluster5 <- Cluster5
+c2.mk7$`7`$Cluster6 <- Cluster6
+c2.mk7$`7`$Cluster7 <- Cluster7
+
+#mk8
+Cluster1 <- c2.mk8$`8`$Cluster6 
+Cluster3 <- c2.mk8$`8`$Cluster7 
+Cluster4 <- c2.mk8$`8`$Cluster1
+Cluster2 <- c2.mk8$`8`$Cluster4 
+Cluster8 <- c2.mk8$`8`$Cluster2 
+Cluster6 <- c2.mk8$`8`$Cluster3 
+Cluster7 <- c2.mk8$`8`$Cluster5 
+Cluster5 <- c2.mk8$`8`$Cluster8 
+
+c2.mk8$`8`$Cluster1 <- Cluster1
+c2.mk8$`8`$Cluster2 <- Cluster2
+c2.mk8$`8`$Cluster3 <- Cluster3
+c2.mk8$`8`$Cluster4 <- Cluster4
+c2.mk8$`8`$Cluster5 <- Cluster5
+c2.mk8$`8`$Cluster6 <- Cluster6
+c2.mk8$`8`$Cluster7 <- Cluster7
+c2.mk8$`8`$Cluster8 <- Cluster8
+
+#mk9
+Cluster1 <- c2.mk9$`9`$Cluster6 
+Cluster3 <- c2.mk9$`9`$Cluster7 
+Cluster4 <- c2.mk9$`9`$Cluster9 
+Cluster2 <- c2.mk9$`9`$Cluster4 
+Cluster8 <- c2.mk9$`9`$Cluster2 
+Cluster6 <- c2.mk9$`9`$Cluster1
+Cluster7 <- c2.mk9$`9`$Cluster5 
+Cluster5 <- c2.mk9$`9`$Cluster8 
+Cluster9 <- c2.mk9$`9`$Cluster3 
+
+c2.mk9$`9`$Cluster1 <- Cluster1
+c2.mk9$`9`$Cluster2 <- Cluster2
+c2.mk9$`9`$Cluster3 <- Cluster3
+c2.mk9$`9`$Cluster4 <- Cluster4
+c2.mk9$`9`$Cluster5 <- Cluster5
+c2.mk9$`9`$Cluster6 <- Cluster6
+c2.mk9$`9`$Cluster7 <- Cluster7
+c2.mk9$`9`$Cluster8 <- Cluster8
+c2.mk9$`9`$Cluster9 <- Cluster9
+
+
+plotQ(c(c2.mk2, c2.mk3, c2.mk4, c2.mk5, c2.mk6, c2.mk7, c2.mk8, c2.mk9), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_w2, 
-            subsetgrp = herd_order_w2,
-            clustercol = struct_w2_cols,
+            grplab = loc_labels_c2, 
+            subsetgrp = herd_order_c2,
+            clustercol = struct_c2_cols,
             ordergrp = TRUE,
-      
+
       # Side "K" Labels
             splab = c("K = 2", "K = 3", "K = 4", "K = 5", "K = 6", "K = 7", "K = 8", "K = 9"),
             splabsize = 35,
@@ -849,137 +1079,136 @@ plotQ(w2.merged.list,
 #### ADMIX 1
 
 ```{r}
-a1.data <- cleaned.data %>% 
+cnp1.data <- cleaned.data %>% 
   filter(Year.Collected <=2015) %>%
   rename(ID = Spreadsheet.ID) %>% 
   mutate(ID = as.character(ID)) %>% 
   filter(Herd %in% c("EINPW", "MBS", "WBNPGR", "WBNPHC", "WBNPLB", "WBNPNY", "WBNPPAD", "WENT"))
 # Align runs
-slist_a1 <- alignK(slist_a1, "auto")
+slist_cnp1 <- alignK(slist_cnp1, "auto")
 
 # Merge runs (average over 10 replicates)
-a1.mk2 <- mergeQ(slist_a1[11:20])
-a1.mk3 <- mergeQ(slist_a1[21:30])
-a1.mk4 <- mergeQ(slist_a1[31:40])
-a1.mk5 <- mergeQ(slist_a1[41:50])
-a1.mk6 <- mergeQ(slist_a1[51:60])
-a1.mk7 <- mergeQ(slist_a1[61:70])
-a1.mk8 <- mergeQ(slist_a1[71:80])
+cnp1.mk2 <- mergeQ(slist_cnp1[11:20])
+cnp1.mk3 <- mergeQ(slist_cnp1[21:30])
+cnp1.mk4 <- mergeQ(slist_cnp1[31:40])
+cnp1.mk5 <- mergeQ(slist_cnp1[41:50])
+cnp1.mk6 <- mergeQ(slist_cnp1[51:60])
+cnp1.mk7 <- mergeQ(slist_cnp1[61:70])
+cnp1.mk8 <- mergeQ(slist_cnp1[71:80])
 
 
-a1.merged.list <- as.qlist(list(a1.mk2[[1]], a1.mk3[[1]], a1.mk4[[1]], 
-                          a1.mk5[[1]], a1.mk6[[1]], a1.mk7[[1]], a1.mk8[[1]]))
+cnp1.merged.list <- as.qlist(list(cnp1.mk2[[1]], cnp1.mk3[[1]], cnp1.mk4[[1]], 
+                          cnp1.mk5[[1]], cnp1.mk6[[1]], cnp1.mk7[[1]], cnp1.mk8[[1]]))
 
-ind_label_a1 <- readQ(files = sfiles_a1[1], indlabfrom = TRUE) %>% as.data.frame()
-ind_label_a1 <- rownames_to_column(ind_label_a1, "ID")
-locations_a1 <- left_join(ind_label_a1, a1.data, by = "ID")
+ind_label_cnp1 <- readQ(files = sfiles_cnp1[1], indlabfrom = TRUE) %>% as.data.frame()
+ind_label_cnp1 <- rownames_to_column(ind_label_cnp1, "ID")
+locations_cnp1 <- left_join(ind_label_cnp1, cnp1.data, by = "ID")
 
-loc_labels_a1 <- locations_a1$Herd %>% as.data.frame()
+loc_labels_cnp1 <- locations_cnp1$Herd %>% as.data.frame()
 
-herd_order_a1 <- c("MBS", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "EINPW")
-struct_a1_cols <- brewer.pal(8, "Set1")
+herd_order_cnp1 <- c("MBS", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "EINPW")
+struct_cnp1_cols <- brewer.pal(8, "Set1")
 
 # Cluster ordering (colour matching/label switching)
 
 # Set clusters for colour matching 
 #mk2
-Cluster1 <- a1.mk2$`2`$Cluster1 
-Cluster2 <- a1.mk2$`2`$Cluster2 
+Cluster1 <- cnp1.mk2$`2`$Cluster1 
+Cluster2 <- cnp1.mk2$`2`$Cluster2 
 
-a1.mk2$`2`$Cluster1 <- Cluster1
-a1.mk2$`2`$Cluster2 <- Cluster2
+cnp1.mk2$`2`$Cluster1 <- Cluster1
+cnp1.mk2$`2`$Cluster2 <- Cluster2
 
 #mk3
-Cluster1 <- a1.mk3$`3`$Cluster1
-Cluster3 <- a1.mk3$`3`$Cluster2 
-Cluster2 <- a1.mk3$`3`$Cluster3 
+Cluster3 <- cnp1.mk3$`3`$Cluster1
+Cluster2 <- cnp1.mk3$`3`$Cluster2 
+Cluster1 <- cnp1.mk3$`3`$Cluster3 
 
-a1.mk3$`3`$Cluster1 <- Cluster1
-a1.mk3$`3`$Cluster2 <- Cluster2
-a1.mk3$`3`$Cluster3 <- Cluster3
+cnp1.mk3$`3`$Cluster1 <- Cluster1
+cnp1.mk3$`3`$Cluster2 <- Cluster2
+cnp1.mk3$`3`$Cluster3 <- Cluster3
 
 #mk4
-Cluster1 <- a1.mk4$`4`$Cluster1
-Cluster3 <- a1.mk4$`4`$Cluster2 
-Cluster2 <- a1.mk4$`4`$Cluster3 
-Cluster4 <- a1.mk4$`4`$Cluster4 
+Cluster3 <- cnp1.mk4$`4`$Cluster1
+Cluster2 <- cnp1.mk4$`4`$Cluster2 
+Cluster1 <- cnp1.mk4$`4`$Cluster3 
+Cluster4 <- cnp1.mk4$`4`$Cluster4 
 
-a1.mk4$`4`$Cluster1 <- Cluster1
-a1.mk4$`4`$Cluster2 <- Cluster2
-a1.mk4$`4`$Cluster3 <- Cluster3
-a1.mk4$`4`$Cluster4 <- Cluster4
+cnp1.mk4$`4`$Cluster1 <- Cluster1
+cnp1.mk4$`4`$Cluster2 <- Cluster2
+cnp1.mk4$`4`$Cluster3 <- Cluster3
+cnp1.mk4$`4`$Cluster4 <- Cluster4
 
 #mk5
-Cluster1 <- a1.mk5$`5`$Cluster1
-Cluster3 <- a1.mk5$`5`$Cluster2 
-Cluster2 <- a1.mk5$`5`$Cluster3 
-Cluster4 <- a1.mk5$`5`$Cluster4 
-Cluster5 <- a1.mk5$`5`$Cluster5 
+Cluster5 <- cnp1.mk5$`5`$Cluster1
+Cluster3 <- cnp1.mk5$`5`$Cluster2 
+Cluster1 <- cnp1.mk5$`5`$Cluster3 
+Cluster4 <- cnp1.mk5$`5`$Cluster4 
+Cluster2 <- cnp1.mk5$`5`$Cluster5 
 
-a1.mk5$`5`$Cluster1 <- Cluster1
-a1.mk5$`5`$Cluster2 <- Cluster2
-a1.mk5$`5`$Cluster3 <- Cluster3
-a1.mk5$`5`$Cluster4 <- Cluster4
-a1.mk5$`5`$Cluster5 <- Cluster5
+cnp1.mk5$`5`$Cluster1 <- Cluster1
+cnp1.mk5$`5`$Cluster2 <- Cluster2
+cnp1.mk5$`5`$Cluster3 <- Cluster3
+cnp1.mk5$`5`$Cluster4 <- Cluster4
+cnp1.mk5$`5`$Cluster5 <- Cluster5
 
 #mk6
-Cluster6 <- a1.mk6$`6`$Cluster1
-Cluster3 <- a1.mk6$`6`$Cluster2 
-Cluster2 <- a1.mk6$`6`$Cluster3 
-Cluster4 <- a1.mk6$`6`$Cluster4 
-Cluster5 <- a1.mk6$`6`$Cluster5 
-Cluster1 <- a1.mk6$`6`$Cluster6 
+Cluster6 <- cnp1.mk6$`6`$Cluster1
+Cluster1 <- cnp1.mk6$`6`$Cluster2 
+Cluster5 <- cnp1.mk6$`6`$Cluster3 
+Cluster4 <- cnp1.mk6$`6`$Cluster4 
+Cluster2 <- cnp1.mk6$`6`$Cluster5 
+Cluster3 <- cnp1.mk6$`6`$Cluster6 
 
-a1.mk6$`6`$Cluster1 <- Cluster1
-a1.mk6$`6`$Cluster2 <- Cluster2
-a1.mk6$`6`$Cluster3 <- Cluster3
-a1.mk6$`6`$Cluster4 <- Cluster4
-a1.mk6$`6`$Cluster5 <- Cluster5
-a1.mk6$`6`$Cluster6 <- Cluster6
+cnp1.mk6$`6`$Cluster1 <- Cluster1
+cnp1.mk6$`6`$Cluster2 <- Cluster2
+cnp1.mk6$`6`$Cluster3 <- Cluster3
+cnp1.mk6$`6`$Cluster4 <- Cluster4
+cnp1.mk6$`6`$Cluster5 <- Cluster5
+cnp1.mk6$`6`$Cluster6 <- Cluster6
 
 #mk7
-Cluster6 <- a1.mk7$`7`$Cluster1
-Cluster3 <- a1.mk7$`7`$Cluster2 
-Cluster2 <- a1.mk7$`7`$Cluster3 
-Cluster4 <- a1.mk7$`7`$Cluster4 
-Cluster5 <- a1.mk7$`7`$Cluster5 
-Cluster1 <- a1.mk7$`7`$Cluster6 
-Cluster7 <- a1.mk7$`7`$Cluster7 
+Cluster6 <- cnp1.mk7$`7`$Cluster1
+Cluster1 <- cnp1.mk7$`7`$Cluster2 
+Cluster5 <- cnp1.mk7$`7`$Cluster3 
+Cluster4 <- cnp1.mk7$`7`$Cluster4 
+Cluster2 <- cnp1.mk7$`7`$Cluster5 
+Cluster3 <- cnp1.mk7$`7`$Cluster6 
+Cluster7 <- cnp1.mk7$`7`$Cluster7 
 
-a1.mk7$`7`$Cluster1 <- Cluster1
-a1.mk7$`7`$Cluster2 <- Cluster2
-a1.mk7$`7`$Cluster3 <- Cluster3
-a1.mk7$`7`$Cluster4 <- Cluster4
-a1.mk7$`7`$Cluster5 <- Cluster5
-a1.mk7$`7`$Cluster6 <- Cluster6
-a1.mk7$`7`$Cluster7 <- Cluster7
+cnp1.mk7$`7`$Cluster1 <- Cluster1
+cnp1.mk7$`7`$Cluster2 <- Cluster2
+cnp1.mk7$`7`$Cluster3 <- Cluster3
+cnp1.mk7$`7`$Cluster4 <- Cluster4
+cnp1.mk7$`7`$Cluster5 <- Cluster5
+cnp1.mk7$`7`$Cluster6 <- Cluster6
+cnp1.mk7$`7`$Cluster7 <- Cluster7
 
 #mk8
-Cluster6 <- a1.mk8$`8`$Cluster1
-Cluster3 <- a1.mk8$`8`$Cluster2 
-Cluster2 <- a1.mk8$`8`$Cluster3 
-Cluster4 <- a1.mk8$`8`$Cluster4 
-Cluster5 <- a1.mk8$`8`$Cluster5 
-Cluster1 <- a1.mk8$`8`$Cluster6 
-Cluster7 <- a1.mk8$`8`$Cluster7 
-Cluster8 <- a1.mk8$`8`$Cluster8 
+Cluster8 <- cnp1.mk8$`8`$Cluster1
+Cluster1 <- cnp1.mk8$`8`$Cluster2 
+Cluster5 <- cnp1.mk8$`8`$Cluster3 
+Cluster4 <- cnp1.mk8$`8`$Cluster4 
+Cluster2 <- cnp1.mk8$`8`$Cluster5 
+Cluster3 <- cnp1.mk8$`8`$Cluster6 
+Cluster7 <- cnp1.mk8$`8`$Cluster7 
+Cluster6 <- cnp1.mk8$`8`$Cluster8 
 
-a1.mk8$`8`$Cluster1 <- Cluster1
-a1.mk8$`8`$Cluster2 <- Cluster2
-a1.mk8$`8`$Cluster3 <- Cluster3
-a1.mk8$`8`$Cluster4 <- Cluster4
-a1.mk8$`8`$Cluster5 <- Cluster5
-a1.mk8$`8`$Cluster6 <- Cluster6
-a1.mk8$`8`$Cluster7 <- Cluster7
-a1.mk8$`8`$Cluster8 <- Cluster8
+cnp1.mk8$`8`$Cluster1 <- Cluster1
+cnp1.mk8$`8`$Cluster2 <- Cluster2
+cnp1.mk8$`8`$Cluster3 <- Cluster3
+cnp1.mk8$`8`$Cluster4 <- Cluster4
+cnp1.mk8$`8`$Cluster5 <- Cluster5
+cnp1.mk8$`8`$Cluster6 <- Cluster6
+cnp1.mk8$`8`$Cluster7 <- Cluster7
+cnp1.mk8$`8`$Cluster8 <- Cluster8
 
-
-plotQ(c(a1.mk2, a1.mk3, a1.mk4, a1.mk5, a1.mk6, a1.mk7, a1.mk8), 
+plotQ(c(cnp1.mk2, cnp1.mk3, cnp1.mk4, cnp1.mk5, cnp1.mk6, cnp1.mk7, cnp1.mk8), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_a1, 
-            subsetgrp = herd_order_a1, 
-            clustercol = struct_a1_cols,
+            grplab = loc_labels_cnp1, 
+            subsetgrp = herd_order_cnp1, 
+            clustercol = struct_cnp1_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
@@ -1030,135 +1259,134 @@ plotQ(c(a1.mk2, a1.mk3, a1.mk4, a1.mk5, a1.mk6, a1.mk7, a1.mk8),
 #### ADMIX 2
 
 ```{r}
-a2.data <- cleaned.data %>% 
+cnp2.data <- cleaned.data %>% 
   filter(Year.Collected >=2016) %>%
   rename(ID = Spreadsheet.ID) %>% 
   mutate(ID = as.character(ID)) %>% 
   filter(Herd %in% c("WBNPGR", "WBNPHC", "WBNPLB", "WBNPNY", "WBNPPAD", "WENT", "EINPW", "MBS"))
 # Align runs
-slist_a2 <- alignK(slist_a2, "auto")
+slist_cnp2 <- alignK(slist_cnp2, "auto")
 
 # Merge runs (average over 10 replicates)
-a2.mk2 <- mergeQ(slist_a2[11:20])
-a2.mk3 <- mergeQ(slist_a2[21:30])
-a2.mk4 <- mergeQ(slist_a2[31:40])
-a2.mk5 <- mergeQ(slist_a2[41:50])
-a2.mk6 <- mergeQ(slist_a2[51:60])
-a2.mk7 <- mergeQ(slist_a2[61:70])
-a2.mk8 <- mergeQ(slist_a2[71:80])
+cnp2.mk2 <- mergeQ(slist_cnp2[11:20])
+cnp2.mk3 <- mergeQ(slist_cnp2[21:30])
+cnp2.mk4 <- mergeQ(slist_cnp2[31:40])
+cnp2.mk5 <- mergeQ(slist_cnp2[41:50])
+cnp2.mk6 <- mergeQ(slist_cnp2[51:60])
+cnp2.mk7 <- mergeQ(slist_cnp2[61:70])
+cnp2.mk8 <- mergeQ(slist_cnp2[71:80])
 
 
-a2.merged.list <- as.qlist(list(a2.mk2[[1]], a2.mk3[[1]], a2.mk4[[1]], 
-                          a2.mk5[[1]], a2.mk6[[1]], a2.mk7[[1]], a2.mk8[[1]]))
+cnp2.merged.list <- as.qlist(list(cnp2.mk2[[1]], cnp2.mk3[[1]], cnp2.mk4[[1]], 
+                          cnp2.mk5[[1]], cnp2.mk6[[1]], cnp2.mk7[[1]], cnp2.mk8[[1]]))
 
-ind_label_a2 <- readQ(files = sfiles_a2[1], indlabfrom = TRUE) %>% as.data.frame()
-ind_label_a2 <- rownames_to_column(ind_label_a2, "ID")
-locations_a2 <- left_join(ind_label_a2, a2.data, by = "ID")
+ind_label_cnp2 <- readQ(files = sfiles_cnp2[1], indlabfrom = TRUE) %>% as.data.frame()
+ind_label_cnp2 <- rownames_to_column(ind_label_cnp2, "ID")
+locations_cnp2 <- left_join(ind_label_cnp2, cnp2.data, by = "ID")
 
-loc_labels_a2 <- locations_a2$Herd %>% as.data.frame()
+loc_labels_cnp2 <- locations_cnp2$Herd %>% as.data.frame()
 
-herd_order_a2 <- c("MBS", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "EINPW")
-struct_a2_cols <- brewer.pal(9, "Set1")
-
+herd_order_cnp2 <- c("MBS", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPPAD", "WBNPGR","WENT", "EINPW")
+struct_cnp2_cols <- brewer.pal(9, "Set1")
 # Set clusters for colour matching 
 #mk2
-Cluster2 <- a2.mk2$`2`$Cluster1 
-Cluster1 <- a2.mk2$`2`$Cluster2 
+Cluster2 <- cnp2.mk2$`2`$Cluster1 
+Cluster1 <- cnp2.mk2$`2`$Cluster2 
 
-a2.mk2$`2`$Cluster1 <- Cluster1
-a2.mk2$`2`$Cluster2 <- Cluster2
+cnp2.mk2$`2`$Cluster1 <- Cluster1
+cnp2.mk2$`2`$Cluster2 <- Cluster2
 
 #mk3
-Cluster3 <- a2.mk3$`3`$Cluster1
-Cluster1 <- a2.mk3$`3`$Cluster2 
-Cluster2 <- a2.mk3$`3`$Cluster3 
+Cluster1 <- cnp2.mk3$`3`$Cluster1
+Cluster2 <- cnp2.mk3$`3`$Cluster2 
+Cluster3 <- cnp2.mk3$`3`$Cluster3 
 
-a2.mk3$`3`$Cluster1 <- Cluster1
-a2.mk3$`3`$Cluster2 <- Cluster2
-a2.mk3$`3`$Cluster3 <- Cluster3
+cnp2.mk3$`3`$Cluster1 <- Cluster1
+cnp2.mk3$`3`$Cluster2 <- Cluster2
+cnp2.mk3$`3`$Cluster3 <- Cluster3
 
 #mk4
-Cluster3 <- a2.mk4$`4`$Cluster1
-Cluster1 <- a2.mk4$`4`$Cluster2 
-Cluster2 <- a2.mk4$`4`$Cluster3 
-Cluster4 <- a2.mk4$`4`$Cluster4 
+Cluster1 <- cnp2.mk4$`4`$Cluster1
+Cluster2 <- cnp2.mk4$`4`$Cluster2 
+Cluster4 <- cnp2.mk4$`4`$Cluster3 
+Cluster3 <- cnp2.mk4$`4`$Cluster4 
 
-a2.mk4$`4`$Cluster1 <- Cluster1
-a2.mk4$`4`$Cluster2 <- Cluster2
-a2.mk4$`4`$Cluster3 <- Cluster3
-a2.mk4$`4`$Cluster4 <- Cluster4
+cnp2.mk4$`4`$Cluster1 <- Cluster1
+cnp2.mk4$`4`$Cluster2 <- Cluster2
+cnp2.mk4$`4`$Cluster3 <- Cluster3
+cnp2.mk4$`4`$Cluster4 <- Cluster4
 
 #mk5
-Cluster3 <- a2.mk5$`5`$Cluster1
-Cluster1 <- a2.mk5$`5`$Cluster2 
-Cluster2 <- a2.mk5$`5`$Cluster3 
-Cluster4 <- a2.mk5$`5`$Cluster4 
-Cluster5 <- a2.mk5$`5`$Cluster5 
+Cluster5 <- cnp2.mk5$`5`$Cluster1
+Cluster1 <- cnp2.mk5$`5`$Cluster2 
+Cluster2 <- cnp2.mk5$`5`$Cluster3 
+Cluster3 <- cnp2.mk5$`5`$Cluster4 
+Cluster4 <- cnp2.mk5$`5`$Cluster5 
 
-a2.mk5$`5`$Cluster1 <- Cluster1
-a2.mk5$`5`$Cluster2 <- Cluster2
-a2.mk5$`5`$Cluster3 <- Cluster3
-a2.mk5$`5`$Cluster4 <- Cluster4
-a2.mk5$`5`$Cluster5 <- Cluster5
+cnp2.mk5$`5`$Cluster1 <- Cluster1
+cnp2.mk5$`5`$Cluster2 <- Cluster2
+cnp2.mk5$`5`$Cluster3 <- Cluster3
+cnp2.mk5$`5`$Cluster4 <- Cluster4
+cnp2.mk5$`5`$Cluster5 <- Cluster5
 
 #mk6
-Cluster3 <- a2.mk6$`6`$Cluster1
-Cluster1 <- a2.mk6$`6`$Cluster2 
-Cluster2 <- a2.mk6$`6`$Cluster3 
-Cluster4 <- a2.mk6$`6`$Cluster4 
-Cluster5 <- a2.mk6$`6`$Cluster5 
-Cluster6 <- a2.mk6$`6`$Cluster6 
+Cluster3 <- cnp2.mk6$`6`$Cluster1
+Cluster2 <- cnp2.mk6$`6`$Cluster2 
+Cluster4 <- cnp2.mk6$`6`$Cluster3 
+Cluster6 <- cnp2.mk6$`6`$Cluster4 
+Cluster5 <- cnp2.mk6$`6`$Cluster5 
+Cluster1 <- cnp2.mk6$`6`$Cluster6 
 
-a2.mk6$`6`$Cluster1 <- Cluster1
-a2.mk6$`6`$Cluster2 <- Cluster2
-a2.mk6$`6`$Cluster3 <- Cluster3
-a2.mk6$`6`$Cluster4 <- Cluster4
-a2.mk6$`6`$Cluster5 <- Cluster5
-a2.mk6$`6`$Cluster6 <- Cluster6
+cnp2.mk6$`6`$Cluster1 <- Cluster1
+cnp2.mk6$`6`$Cluster2 <- Cluster2
+cnp2.mk6$`6`$Cluster3 <- Cluster3
+cnp2.mk6$`6`$Cluster4 <- Cluster4
+cnp2.mk6$`6`$Cluster5 <- Cluster5
+cnp2.mk6$`6`$Cluster6 <- Cluster6
 
 #mk7
-Cluster3 <- a2.mk7$`7`$Cluster1
-Cluster1 <- a2.mk7$`7`$Cluster2 
-Cluster2 <- a2.mk7$`7`$Cluster3 
-Cluster4 <- a2.mk7$`7`$Cluster4 
-Cluster5 <- a2.mk7$`7`$Cluster5 
-Cluster6 <- a2.mk7$`7`$Cluster6 
-Cluster7 <- a2.mk7$`7`$Cluster7 
+Cluster6 <- cnp2.mk7$`7`$Cluster1
+Cluster2 <- cnp2.mk7$`7`$Cluster2 
+Cluster4 <- cnp2.mk7$`7`$Cluster3 
+Cluster3 <- cnp2.mk7$`7`$Cluster4 
+Cluster5 <- cnp2.mk7$`7`$Cluster5 
+Cluster1 <- cnp2.mk7$`7`$Cluster6 
+Cluster7 <- cnp2.mk7$`7`$Cluster7 
 
-a2.mk7$`7`$Cluster1 <- Cluster1
-a2.mk7$`7`$Cluster2 <- Cluster2
-a2.mk7$`7`$Cluster3 <- Cluster3
-a2.mk7$`7`$Cluster4 <- Cluster4
-a2.mk7$`7`$Cluster5 <- Cluster5
-a2.mk7$`7`$Cluster6 <- Cluster6
-a2.mk7$`7`$Cluster7 <- Cluster7
+cnp2.mk7$`7`$Cluster1 <- Cluster1
+cnp2.mk7$`7`$Cluster2 <- Cluster2
+cnp2.mk7$`7`$Cluster3 <- Cluster3
+cnp2.mk7$`7`$Cluster4 <- Cluster4
+cnp2.mk7$`7`$Cluster5 <- Cluster5
+cnp2.mk7$`7`$Cluster6 <- Cluster6
+cnp2.mk7$`7`$Cluster7 <- Cluster7
 
 #mk8
-Cluster3 <- a2.mk8$`8`$Cluster1
-Cluster1 <- a2.mk8$`8`$Cluster2 
-Cluster2 <- a2.mk8$`8`$Cluster3 
-Cluster4 <- a2.mk8$`8`$Cluster4 
-Cluster5 <- a2.mk8$`8`$Cluster5 
-Cluster6 <- a2.mk8$`8`$Cluster6 
-Cluster7 <- a2.mk8$`8`$Cluster7 
-Cluster8 <- a2.mk8$`8`$Cluster8 
+Cluster6 <- cnp2.mk8$`8`$Cluster1
+Cluster2 <- cnp2.mk8$`8`$Cluster2 
+Cluster8 <- cnp2.mk8$`8`$Cluster3 
+Cluster3 <- cnp2.mk8$`8`$Cluster4 
+Cluster5 <- cnp2.mk8$`8`$Cluster5 
+Cluster1 <- cnp2.mk8$`8`$Cluster6 
+Cluster7 <- cnp2.mk8$`8`$Cluster7 
+Cluster4 <- cnp2.mk8$`8`$Cluster8 
 
-a2.mk8$`8`$Cluster1 <- Cluster1
-a2.mk8$`8`$Cluster2 <- Cluster2
-a2.mk8$`8`$Cluster3 <- Cluster3
-a2.mk8$`8`$Cluster4 <- Cluster4
-a2.mk8$`8`$Cluster5 <- Cluster5
-a2.mk8$`8`$Cluster6 <- Cluster6
-a2.mk8$`8`$Cluster7 <- Cluster7
-a2.mk8$`8`$Cluster8 <- Cluster8
+cnp2.mk8$`8`$Cluster1 <- Cluster1
+cnp2.mk8$`8`$Cluster2 <- Cluster2
+cnp2.mk8$`8`$Cluster3 <- Cluster3
+cnp2.mk8$`8`$Cluster4 <- Cluster4
+cnp2.mk8$`8`$Cluster5 <- Cluster5
+cnp2.mk8$`8`$Cluster6 <- Cluster6
+cnp2.mk8$`8`$Cluster7 <- Cluster7
+cnp2.mk8$`8`$Cluster8 <- Cluster8
 
 
-plotQ(c(a2.mk2, a2.mk3, a2.mk4, a2.mk5, a2.mk6, a2.mk7, a2.mk8), 
+plotQ(c(cnp2.mk2, cnp2.mk3, cnp2.mk4, cnp2.mk5, cnp2.mk6, cnp2.mk7, cnp2.mk8), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_a2, 
-            subsetgrp = herd_order_a2, 
-            clustercol = struct_a2_cols,
+            grplab = loc_labels_cnp2, 
+            subsetgrp = herd_order_cnp2, 
+            clustercol = struct_cnp2_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
@@ -1208,212 +1436,6 @@ plotQ(c(a2.mk2, a2.mk3, a2.mk4, a2.mk5, a2.mk6, a2.mk7, a2.mk8),
 
 
 
-## WBNP 2 clusters
-
-```{r}
-# Temp1
-plotQ(w1.mk2, 
-            basesize = 10, 
-            grplab = loc_labels_w1, 
-            subsetgrp = herd_order_w1,
-            clustercol = struct_w1_cols,
-            ordergrp = TRUE,
-
-      # Side "K" Labels
-            splab = "K=2",
-            splabsize = 20,
-            splabface = "bold",
-            sppos = "left",
-            splabcol = "black",
-            splabangle = 0,
-      
-      # Individual Label Settings
-            showindlab = F, 
-            indlabsize = 0,        
-            indlabangle = 90,
-            indlabheight = 0,
-      
-      # Group Label settings
-            grplabsize = 6.2, 
-            grplabangle = 45,
-            grplabpos = 0.85,
-            grplabheight = 0.6,      
-            grplabspacer = 0,
-            grplabcol = "black",
-      
-            linesize = 1,          
-            pointsize = 8,
-            linepos = 0.95,
-      
-      # Divider Line Settings
-            divcol = "white",
-            divsize = 1, 
-            divtype = NULL,
-            useindlab = TRUE, 
-            returndata = TRUE,
-            #barbordersize = 0.01,
-            #barbordercolour = "lightgrey",
-      
-      # Add title
-           showtitle = TRUE,
-           titlelab = NULL,
-           titlehjust = 0.5,
-           titlevjust = 0.5,
-           titlesize = 15,
-           titlecol = "black",
-           titleface = "bold",
-      
-      # Plot settings
-            height = 10,             
-            width = 35,
-            panelspacer = 0.2,
-            panelratio = c(1,2),
-      
-      
-      # File settings
-            imgtype = "tiff",
-            outputfilename = "w1.k2",
-            exportpath = "./output/figures/structure_plots/wbnp")
-
-
-plotw2 <- plotQ(w2.mk2, 
-            basesize = 10, 
-            grplab = loc_labels_w2, 
-            subsetgrp = herd_order_w2,
-            clustercol = struct_w2_cols,
-            ordergrp = TRUE,
-      
-
-      # Side "K" Labels
-            splab = "K=2",
-            splabsize = 20,
-            splabface = "bold",
-            sppos = "left",
-            splabcol = "black",
-            splabangle = 0,
-      
-      # Individual Label Settings
-            showindlab = F, 
-            indlabsize = 0,        
-            indlabangle = 90,
-            indlabheight = 0,
-      
-      # Group Label settings
-            grplabsize = 6.2, 
-            grplabangle = 45,
-            grplabpos = 0.85,
-            grplabheight = 0.6,      
-            grplabspacer = 0,
-            grplabcol = "black",
-      
-            linesize = 1,          
-            pointsize = 8,
-            linepos = 0.95,
-      
-      # Divider Line Settings
-            divcol = "white",
-            divsize = 1, 
-            divtype = NULL,
-            useindlab = TRUE, 
-            returndata = TRUE,
-            #barbordersize = 0.01,
-            #barbordercolour = "lightgrey",
-      
-      # Add title
-           showtitle = TRUE,
-           titlelab = NULL,
-           titlehjust = 0.5,
-           titlevjust = 0.5,
-           titlesize = 15,
-           titlecol = "black",
-           titleface = "bold",
-      
-      # Plot settings
-            height = 10,             
-            width = 35,
-            panelspacer = 0.2,
-            panelratio = c(1,2),
-      returnplot = TRUE,
-      
-      
-      # File settings
-            imgtype = "tiff",
-            outputfilename = "w2.k2",
-            exportpath = "./output/figures/structure_plots/wbnp")
-
-
-## Downsampled W2
-
-# Flip clusters so they plot correctly
-#subw2.mk2$`2` <- subw2.mk2$`2`[, c("Cluster2", "Cluster1")]
-#colnames(subw2.mk2$`2`) <- c("Cluster1", "Cluster2")
-
-plotQ(subw2.mk2, 
-            basesize = 10, 
-            grplab = loc_labels_subw2, 
-            subsetgrp = herd_order_subw2,
-            clustercol = struct_subw2_cols,
-            ordergrp = TRUE,
-      
-
-      # Side "K" Labels
-            splab = "K=2",
-            splabsize = 20,
-            splabface = "bold",
-            sppos = "left",
-            splabcol = "black",
-            splabangle = 0,
-      
-      # Individual Label Settings
-            showindlab = F, 
-            indlabsize = 0,        
-            indlabangle = 90,
-            indlabheight = 0,
-      
-      # Group Label settings
-            grplabsize = 6.2, 
-            grplabangle = 45,
-            grplabpos = 0.85,
-            grplabheight = 0.6,      
-            grplabspacer = 0,
-            grplabcol = "black",
-      
-            linesize = 1,          
-            pointsize = 8,
-            linepos = 0.95,
-      
-      # Divider Line Settings
-            divcol = "white",
-            divsize = 1, 
-            divtype = NULL,
-            useindlab = TRUE, 
-            returndata = TRUE,
-            #barbordersize = 0.01,
-            #barbordercolour = "lightgrey",
-      
-      # Add title
-           showtitle = TRUE,
-           titlelab = NULL,
-           titlehjust = 0.5,
-           titlevjust = 0.5,
-           titlesize = 15,
-           titlecol = "black",
-           titleface = "bold",
-      
-      # Plot settings
-            height = 10,             
-            width = 35,
-            panelspacer = 0.2,
-            panelratio = c(1,2),
-      
-      # File settings
-            imgtype = "tiff",
-            outputfilename = "subW2.k2",
-            exportpath = "./output/figures/structure_plots/wbnp")
-```
-
-
-
 ## Combined plots
 
 ```{r}
@@ -1449,61 +1471,20 @@ core_pcas <- grid.arrange(pcac1_nl, pcac2_nl,
                             ncol = 2, 
                             widths = c(10, 10)
                             )
-                            
-
-# Save plot
-library(svglite)
-ggsave("./output/figures/PCAs/core/core_pcas.svg",
-       plot = core_pcas, 
-       device = "svg", 
-       width = 16, 
-       height = 16, 
-       units = "in")
-# With plains bison
-A_labeled <- arrangeGrob(admixture1$plot[[1]], 
-                         top = textGrob("A", x = unit(0.02, "npc"), just = "left", 
-                                        gp = gpar(fontsize = 25, fontface = "bold")))
-
-B_labeled <- arrangeGrob(admixture2$plot[[1]], 
-                         top = textGrob("B", x = unit(0.02, "npc"), just = "left",
-                                        gp = gpar(fontsize = 25, fontface = "bold")))
-
-# Combine Global no plains T1
-top2 <- grid.arrange(A_labeled,B_labeled,
-                      ncol = 1,
-                      widths = 1,
-                      padding = unit(0, "line"))
-
-w_plains <- arrangeGrob(top2, admix_pcas, 
-                        ncol = 1,
-                        heights = c(15, 15),
-                        widths = 1,
-                        padding = unit(0, "line")
-                        )
-
-#ggsave("./output/figures/combined_plots/admixedwbnp_combined.png",
-#      plot = w_plains,
-#       height = 15,
-#       width = 15,
-#       bg = "white",
-#       units = "in")
-
-wbnp_cols <- struct_a1_cols <- c("#4477AA", "#EE6677", "#66CCEE", "#EE7733")
-
 
 ### Without plains
 
-plotw1 <- plotQ(c(w1.mk2, w1.mk3, w1.mk4), 
+plotc1 <- plotQ(c(c1.mk2, c1.mk3, c1.mk4, c1.mk5, c1.mk6, c1.mk7, c1.mk8, c1.mk9), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_w1, 
-            subsetgrp = herd_order_w1, 
-            clustercol = wbnp_cols,
+            grplab = loc_labels_c1, 
+            subsetgrp = herd_order_c1, 
+            clustercol = struct_c1_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
-            splab = c("K=2", "K=3", "K=4"),
-            splabsize = 15,
+            splab = c("K = 2", "K = 3", "K = 4", "K = 5", "K = 6", "K = 7", "K = 8", "K = 9"),
+            splabsize = 12,
             splabface = "bold",
             sppos = "left",
             splabcol = "black",
@@ -1546,7 +1527,7 @@ plotw1 <- plotQ(c(w1.mk2, w1.mk3, w1.mk4),
            titleface = "bold",
       
       # Plot settings
-            height = 10,             
+            height = 20,             
             width = 35,
             panelspacer = 0.2,
             panelratio = c(1,2),
@@ -1554,20 +1535,20 @@ plotw1 <- plotQ(c(w1.mk2, w1.mk3, w1.mk4),
       
       # File settings
             imgtype = "tiff",
-            outputfilename = "W1.k2-4",
-            exportpath = "./output/figures/structure_plots/wbnp/")
+            outputfilename = "C1.k2-9",
+            exportpath = "./output/figures/structure_plots/core/")
 
-plotw2 <- plotQ(c(w2.mk2, w2.mk3, w2.mk4), 
+plotc2 <- plotQ(c(c2.mk2, c2.mk3, c2.mk4, c2.mk5, c2.mk6, c2.mk7, c2.mk8, c2.mk9), 
       imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_w2, 
-            subsetgrp = herd_order_w2, 
-            clustercol = wbnp_cols,
+            grplab = loc_labels_c2, 
+            subsetgrp = herd_order_c2, 
+            clustercol = struct_c2_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
-            splab = c("K=2", "K=3", "K=4"),
-            splabsize = 15,
+            splab = c("K = 2", "K = 3", "K = 4", "K = 5", "K = 6", "K = 7", "K = 8", "K = 9"),
+            splabsize = 12,
             splabface = "bold",
             sppos = "left",
             splabcol = "black",
@@ -1610,7 +1591,7 @@ plotw2 <- plotQ(c(w2.mk2, w2.mk3, w2.mk4),
            titleface = "bold",
       
       # Plot settings
-            height = 10,             
+            height = 20,             
             width = 35,
             panelspacer = 0.2,
             panelratio = c(1,2),
@@ -1618,26 +1599,26 @@ plotw2 <- plotQ(c(w2.mk2, w2.mk3, w2.mk4),
       
       # File settings
             imgtype = "tiff",
-            outputfilename = "W2.k2-4",
-            exportpath = "./output/figures/structure_plots/wbnp/")
+            outputfilename = "C2.k2-9",
+            exportpath = "./output/figures/structure_plots/core/")
 
 
-A_labeled <- arrangeGrob(plotw1$plot[[1]], 
+A_labeled <- arrangeGrob(plotc1$plot[[1]], 
                          top = textGrob("A", x = unit(0.2, "cm"), just = "left", 
                                         gp = gpar(fontsize = 25, fontface = "bold")))
 
-B_labeled <- arrangeGrob(plotw2$plot[[1]], 
+B_labeled <- arrangeGrob(plotc2$plot[[1]], 
                          top = textGrob("B", x = unit(0.2, "cm"), just = "left",
                                         gp = gpar(fontsize = 25, fontface = "bold")))
 
-C_labeled <- arrangeGrob(pcaw1_nl, 
+C_labeled <- arrangeGrob(pcac1_nl, 
                          top = textGrob("C", x = unit(0.2, "cm"), just = "left", 
                                          gp = gpar(fontsize = 25, fontface = "bold")))
-D_labeled <- arrangeGrob(pcaw2_nl, 
+D_labeled <- arrangeGrob(pcac2_nl, 
                          top = textGrob("D", x = unit(0.2, "cm"), just = "left", 
                                          gp = gpar(fontsize = 25, fontface = "bold")))
 
-wbnp_pcas <- grid.arrange(C_labeled, D_labeled, 
+core_pcas <- grid.arrange(C_labeled, D_labeled, 
                             ncol = 2, 
                             widths = c(10, 10))
 # Combine Global no plains T1
@@ -1648,16 +1629,16 @@ top3 <- grid.arrange(A_labeled,B_labeled,
 
 # Shrink margins for PCA
 
-no_plains <- arrangeGrob(top3, wbnp_pcas, 
+core <- arrangeGrob(top3, core_pcas, 
                         ncol = 1,
-                        heights = c(1, 0.8),
+                        heights = c(1, 0.45),
                         widths = 1,
                         padding = unit(-1, "line")
                         )
 
-ggsave("./output/figures/combined_plots/wbnp_combined.png",
-      plot = no_plains,
-       height = 12,
+ggsave("./output/figures/combined_plots/core_pops.png",
+      plot = core,
+       height = 15,
        width = 12,
        bg = "white",
        units = "in")
@@ -1665,16 +1646,18 @@ ggsave("./output/figures/combined_plots/wbnp_combined.png",
 
 ```
 
+
 ```{r}
-pcaa1_nl <- pcaa1 + 
+pcacnp1_nl <- pcacnp1 + 
   theme(
     plot.tag.position = "topleft",
     plot.tag = element_text(face = "bold", size = 25),
-    plot.margin = margin(t =0, r = 10, b = 10, l = 10, unit = "pt"),
+    plot.margin = margin(t = 0, r = 5, b = 0, l = 5, unit = "pt"),
     legend.position = "none"
   )
 
-pcaa2_nl <- pcaa2 + 
+# pcaw2: Hide legend completely
+pcacnp2_nl <- pcacnp2 + 
   guides(colour = guide_legend(ncol = 3, override.aes = list(size = 5))) +
   theme(
     plot.tag.position = "topleft",
@@ -1682,201 +1665,194 @@ pcaa2_nl <- pcaa2 +
     plot.margin = margin(t = 0, r = 10, b = 10, l = 10, unit = "pt"),
   
     # Legend settings
-    legend.position = c(0.98, 0.98),
+    legend.position = c(0.995, 0.995),
     legend.justification = c("right", "top"),
     legend.background = element_rect(fill = alpha("white", 0.7), color = "grey80", size = 0.3),
     legend.key = element_blank(),
-    legend.key.size = unit(0.35, "cm"),
+    legend.key.size = unit(0.1, "cm"),
     legend.title = element_text(face = "bold", size = 8),
     legend.text = element_text(size = 7),
     legend.margin = margin(2, 4, 2, 4, "pt"),
     legend.spacing.x = unit(0.05, "cm")
   )
 
+core_np_pcas <- grid.arrange(pcacnp1_nl, pcacnp2_nl, 
+                            ncol = 2, 
+                            widths = c(10, 10)
+                            )
 
-custom_herd_order = c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPGR", "WBNPPAD", "WENT", "EINPW")
+### Without plains
 
-# STRUCTURE T1 w plains
-plot_a1k2 <- plotQ(a1.mk2,
+plotcnp1 <- plotQ(c(cnp1.mk2, cnp1.mk3, cnp1.mk4, cnp1.mk5, cnp1.mk6, cnp1.mk7, cnp1.mk8), 
+      imgoutput = "join",
             basesize = 10, 
-            grplab = loc_labels_a1, 
-            subsetgrp = custom_herd_order, 
-            clustercol = master_cols,
+            grplab = loc_labels_cnp1, 
+            subsetgrp = herd_order_cnp1, 
+            clustercol = struct_cnp1_cols,
             ordergrp = TRUE,
       
       # Side "K" Labels
-            splab = "K=2",
-            splabsize = 13,
+            splab = c("K = 2", "K = 3", "K = 4", "K = 5", "K = 6", "K = 7", "K = 8"),
+            splabsize = 12,
+            splabface = "bold",
             sppos = "left",
             splabcol = "black",
             splabangle = 0,
-            splabface = "bold",
       
-            # Individual Label Settings
+      # Individual Label Settings
             showindlab = F, 
-            indlabsize = 4,        
+            indlabsize = 0,        
             indlabangle = 90,
             indlabheight = 0,
       
       # Group Label settings
-            grplabsize = 4, 
-            grplabangle =25,
+            grplabsize = 4.0, 
+            grplabangle = 25,
             grplabpos = 0.75,
-            grplabheight = 0.2,      
-            grplabspacer = 0.01,
+            grplabheight = 0.15,      
+            grplabspacer = 0,
             grplabcol = "black",
+      
             linesize = 1,          
             pointsize = 8,
-            linepos = 0.90,
+            linepos = 0.95,
       
       # Divider Line Settings
             divcol = "white",
             divsize = 1, 
             divtype = NULL,
-      
             useindlab = TRUE, 
             returndata = TRUE,
+            #barbordersize = 0.01,
+            #barbordercolour = "lightgrey",
       
       # Add title
-           showtitle = TRUE,
+           showtitle = FALSE,
            titlelab = NULL,
            titlehjust = 0.5,
            titlevjust = 0.5,
            titlesize = 15,
            titlecol = "black",
-      titleface = "bold",
+           titleface = "bold",
       
       # Plot settings
-            height = 10,             
-            width = 25,
-            panelspacer = 0,
+            height = 20,             
+            width = 35,
+            panelspacer = 0.2,
             panelratio = c(1,2),
+      returnplot = TRUE,
       
       # File settings
             imgtype = "tiff",
-            returnplot = TRUE,
-            outputfilename = "a1.k2",
-            exportpath = "./output/figures/structure_plots/wbnp/")
+            outputfilename = "CNP1.k2-8",
+            exportpath = "./output/figures/structure_plots/core/")
 
-custom_herd_order = c("EINPP", "WBNPLB", "WBNPNY", "WBNPHC", "WBNPGR", "WBNPPAD", "WENT", "EINPW")
-
-
-# STRUCTURE T2 w plains
-plot_a2k2 <- plotQ(a2.mk2,
-            basesize = 15, 
-            grplab = loc_labels_a2, 
-            subsetgrp = custom_herd_order, 
-            clustercol = master_cols,
+plotcnp2 <- plotQ(c(cnp2.mk2, cnp2.mk3, cnp2.mk4, cnp2.mk5, cnp2.mk6, cnp2.mk7, cnp2.mk8), 
+      imgoutput = "join",
+            basesize = 10, 
+            grplab = loc_labels_cnp2, 
+            subsetgrp = herd_order_cnp2, 
+            clustercol = struct_cnp2_cols,
             ordergrp = TRUE,
-
-     # Side "K" Labels
-            splab = "K=2",
-            splabsize = 13,
+      
+      # Side "K" Labels
+            splab = c("K = 2", "K = 3", "K = 4", "K = 5", "K = 6", "K = 7", "K = 8"),
+            splabsize = 12,
+            splabface = "bold",
             sppos = "left",
             splabcol = "black",
             splabangle = 0,
-            splabface = "bold",
       
-            # Individual Label Settings
+      # Individual Label Settings
             showindlab = F, 
-            indlabsize = 4,        
+            indlabsize = 0,        
             indlabangle = 90,
             indlabheight = 0,
       
       # Group Label settings
-            grplabsize = 4, 
-            grplabangle =25,
+            grplabsize = 4.0, 
+            grplabangle = 25,
             grplabpos = 0.75,
-            grplabheight = 0.2,      
-            grplabspacer = 0.01,
+            grplabheight = 0.15,      
+            grplabspacer = 0,
             grplabcol = "black",
+      
             linesize = 1,          
             pointsize = 8,
-            linepos = 0.90,
+            linepos = 0.95,
       
       # Divider Line Settings
             divcol = "white",
             divsize = 1, 
             divtype = NULL,
-      
             useindlab = TRUE, 
             returndata = TRUE,
+            #barbordersize = 0.01,
+            #barbordercolour = "lightgrey",
       
       # Add title
-           showtitle = TRUE,
+           showtitle = FALSE,
            titlelab = NULL,
            titlehjust = 0.5,
            titlevjust = 0.5,
            titlesize = 15,
            titlecol = "black",
-      titleface = "bold",
+           titleface = "bold",
       
       # Plot settings
-            height = 10,             
-            width = 25,
-            panelspacer = 0,
+            height = 20,             
+            width = 35,
+            panelspacer = 0.2,
             panelratio = c(1,2),
+      returnplot = TRUE,
+      
       # File settings
             imgtype = "tiff",
-            returnplot = TRUE,
-            outputfilename = "a2.k2",
-            exportpath = "./output/figures/structure_plots/wbnp/")
+            outputfilename = "CNP2.k2-8",
+            exportpath = "./output/figures/structure_plots/core/")
 
 
-# Combine plots w/ plains outgroup
-library(gridExtra)
-
-A_labeled <- arrangeGrob(plot_a1k2$plot[[1]], 
+A_labeled <- arrangeGrob(plotcnp1$plot[[1]], 
                          top = textGrob("A", x = unit(0.2, "cm"), just = "left", 
                                         gp = gpar(fontsize = 25, fontface = "bold")))
 
-B_labeled <- arrangeGrob(plot_a2k2$plot[[1]], 
+B_labeled <- arrangeGrob(plotcnp2$plot[[1]], 
                          top = textGrob("B", x = unit(0.2, "cm"), just = "left",
                                         gp = gpar(fontsize = 25, fontface = "bold")))
 
-C_labeled <- arrangeGrob(pcaa1_nl, 
+C_labeled <- arrangeGrob(pcacnp1_nl, 
                          top = textGrob("C", x = unit(0.2, "cm"), just = "left", 
                                          gp = gpar(fontsize = 25, fontface = "bold")))
-D_labeled <- arrangeGrob(pcaa2_nl, 
+D_labeled <- arrangeGrob(pcacnp2_nl, 
                          top = textGrob("D", x = unit(0.2, "cm"), just = "left", 
                                          gp = gpar(fontsize = 25, fontface = "bold")))
 
-global_pcas <- grid.arrange(C_labeled, D_labeled, 
+core_np_pcas <- grid.arrange(C_labeled, D_labeled, 
                             ncol = 2, 
                             widths = c(10, 10))
+# Combine Global no plains T1
+top3 <- grid.arrange(A_labeled,B_labeled,
+                      ncol = 1,
+                      widths = 1,
+                      padding = unit(0, "line"))
 
-# Save plot
-library(svglite)
-ggsave("./output/figures/PCAs/global/global_pcas.svg",
-       plot = global_pcas, 
-       device = "svg", 
-       width = 16, 
-       height = 12, 
-       units = "in")
+# Shrink margins for PCA
 
-# Combine Global w/ plains T1
-top1 <- arrangeGrob(
-  A_labeled, 
-  B_labeled,
-  ncol = 1,
-  heights = c(1, 1),
-  padding = unit(-1.5, "lines") # Pulls plot B closer to plot A
+core_np <- arrangeGrob(top3, core_np_pcas, 
+                        ncol = 1,
+                        heights = c(1, 0.45),
+                        widths = 1,
+                        padding = unit(-1, "line")
 )
 
-
-wbnp_einp <- arrangeGrob(top1, global_pcas, 
-                        ncol = 1,
-                        heights = c(0.75, 1),
-                        widths = 1,
-                        padding = unit(-3, "lines")
-                        )
-# Save plots
-ggsave("./output/figures/combined_plots/WBNP_EINP_outgroup.png",
-       plot = wbnp_einp,
-       height = 10,
-       width = 12.5,
+ggsave("./output/figures/combined_plots/core_noplains_pops.png",
+      plot = core_np,
+       height = 15,
+       width = 12,
        bg = "white",
        units = "in")
 
 
 ```
+
+

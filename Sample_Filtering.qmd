@@ -572,6 +572,7 @@ write.csv(sorted_allele_freqs, "./output/tables/Allele_Frequencies/Global_allele
 ```
 
 # Cervus Locus information
+
 ```{r}
 # output genotype data
 genind_to_genepop(bison.genind,
@@ -587,4 +588,3 @@ loc.dat <- cervus %>%
 write.csv(loc.dat, "./output/tables/locus_info.csv",
           row.names = F)
 ```
-
