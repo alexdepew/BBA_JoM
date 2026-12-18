@@ -581,6 +581,7 @@ evanno_c2 <- arrangeGrob(evanno_c2, top = textGrob("Temporal Cohort 2: (2016 - 2
 
 c_k <- grid.arrange(evanno_c1, 
                          nullGrob(),
+                    top = textGrob("With Plains Outgroup", gp = gpar(fontsize = 40, fontface = "bold")),
                          evanno_c2,
                          ncol = 1,
                          heights = c(1, 0.1, 1, 0.1, 1))
@@ -660,11 +661,12 @@ evanno_cnp2 <- arrangeGrob(evanno_cnp2, top = textGrob("Temporal Cohort 2: (2016
 
 wbnp_cnp_k <- grid.arrange(evanno_cnp1, 
                          nullGrob(),
+                         top = textGrob("Without Plains Outgroup", gp = gpar(fontsize = 40, fontface = "bold")),
                          evanno_cnp2,
                          ncol = 1,
                          heights = c(1, 0.1, 1))
 
-ggsave("./output/figures/K_plots/core_no_plains_admix_k.svg", 
+ggsave("./output/figures/K_plots/core_no_plains_pops_k.svg", 
        plot = wbnp_cnp_k, 
        width = 25, 
        height = 25)
@@ -1631,6 +1633,7 @@ top3 <- grid.arrange(A_labeled,B_labeled,
 
 core <- arrangeGrob(top3, core_pcas, 
                         ncol = 1,
+                    top = textGrob("With Plains Outgroup", vjust = 1.5, gp = gpar(fontsize = 20, fontface = "bold")),
                         heights = c(1, 0.45),
                         widths = 1,
                         padding = unit(-1, "line")
@@ -1840,6 +1843,7 @@ top3 <- grid.arrange(A_labeled,B_labeled,
 
 core_np <- arrangeGrob(top3, core_np_pcas, 
                         ncol = 1,
+                       top = textGrob("Without Plains Outgroup", vjust = 1.5, gp = gpar(fontsize = 20, fontface = "bold")),
                         heights = c(1, 0.45),
                         widths = 1,
                         padding = unit(-1, "line")
